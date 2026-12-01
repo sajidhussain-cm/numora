@@ -7,6 +7,7 @@ export const metadata = {
   title: "All Calculators",
   description:
     "Every Numora calculator in one index — money, dates and time, health, and study numbers, each with its formula and a worked example.",
+  alternates: { canonical: "/calculators" },
 };
 
 export default async function CalculatorsIndex() {
@@ -20,7 +21,7 @@ export default async function CalculatorsIndex() {
       <div className="page-head">
         <h1>All calculators</h1>
         <p className="promise">
-          {enabled.length} instruments, each with the working shown — the
+          {enabled.length} calculators, each with the working shown — the
           formula, a worked example, the mistakes to avoid, and straight
           answers to the usual questions.
         </p>

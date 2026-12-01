@@ -1,10 +1,13 @@
 import { GUIDES } from "../../lib/guides";
+import { getCalculator } from "../../lib/calculators";
 import GuideCard from "../../components/GuideCard";
+import CalcCard from "../../components/CalcCard";
 
 export const metadata = {
   title: "Guides",
   description:
     "Numora's long-form guides — compound interest, BMI and GPA explained with real numbers and the working shown.",
+  alternates: { canonical: "/guides" },
 };
 
 export default function GuidesIndex() {
@@ -24,6 +27,23 @@ export default function GuidesIndex() {
           <GuideCard key={g.slug} guide={g} />
         ))}
       </div>
+      <section className="section">
+        <div className="section-head">
+          <h2>Most used calculators</h2>
+          <div className="rule" />
+        </div>
+        <p className="section-sub">
+          The tools these guides point at — the ones readers open first.
+        </p>
+        <div className="grid grid-4">
+          {["loan-calculator", "bmi-calculator", "gpa-calculator", "percentage-calculator"]
+            .map((s) => getCalculator(s))
+            .filter(Boolean)
+            .map((c) => (
+              <CalcCard key={c.slug} calc={c} />
+            ))}
+        </div>
+      </section>
     </div>
   );
 }

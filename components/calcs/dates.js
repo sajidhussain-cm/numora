@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import {
   ageCalc, daysBetweenCalc, dateAddCalc, fmtInt,
 } from "../../lib/calcMath";
-import { DateField, NumField, Readout, num } from "../Fields";
+import { DateField, NumField, Readout, num, inputError } from "../Fields";
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 const pretty = (iso) =>
@@ -15,12 +15,19 @@ export function AgeCalc() {
   const [dob, setDob] = useState("1990-06-15");
   const [asOf, setAsOf] = useState(todayISO());
   const r = useMemo(() => (dob && asOf ? ageCalc({ dob, asOf }) : null), [dob, asOf]);
+  const dobError = !dob ? "Enter a date of birth to see the result." : "";
+  const asOfError =
+    !asOf
+      ? "Enter the date to calculate the age at."
+      : dob && asOf < dob
+        ? "This date must be after the date of birth."
+        : "";
   return (
     <>
       <div className="instrument">
         <div className="demo-head"><h3>Your age</h3><span>Updates live</span></div>
-        <DateField label="Date of birth" value={dob} onChange={setDob} />
-        <DateField label="Age at this date" value={asOf} onChange={setAsOf} />
+        <DateField label="Date of birth" value={dob} onChange={setDob} error={dobError} />
+        <DateField label="Age at this date" value={asOf} onChange={setAsOf} error={asOfError} />
         <p style={{ color: "var(--ink-soft)", fontSize: 14, margin: 0 }}>
           The second date is today by default — set it to any date that matters:
           a school cutoff, a retirement date, an application deadline.
@@ -42,7 +49,7 @@ export function AgeCalc() {
           note="29 February birthdays are observed on 1 March in common years — the convention most official forms use."
         />
       ) : (
-        <Readout title="Exact age" headline="—" headlineLabel="The second date must be after the birth date." rows={[]} />
+        <Readout title="Exact age" headline="—" headlineLabel={asOfError || dobError || "The second date must be after the birth date."} rows={[]} />
       )}
     </>
   );
@@ -55,12 +62,19 @@ export function DaysBetweenCalc() {
     () => (from && to ? daysBetweenCalc({ from, to }) : null),
     [from, to]
   );
+  const fromError = !from ? "Enter a start date to see the result." : "";
+  const toError =
+    !to
+      ? "Enter an end date to see the result."
+      : from && to < from
+        ? "The end date must be after the start date."
+        : "";
   return (
     <>
       <div className="instrument">
         <div className="demo-head"><h3>Your dates</h3><span>Updates live</span></div>
-        <DateField label="Start date" value={from} onChange={setFrom} />
-        <DateField label="End date" value={to} onChange={setTo} />
+        <DateField label="Start date" value={from} onChange={setFrom} error={fromError} />
+        <DateField label="End date" value={to} onChange={setTo} error={toError} />
         <p style={{ color: "var(--ink-soft)", fontSize: 14, margin: 0 }}>
           The count is the standard date difference: from Monday to Tuesday is
           one day. For a count that includes both endpoints, add one.
@@ -80,7 +94,7 @@ export function DaysBetweenCalc() {
           note="Public holidays are not deducted — they differ by country. Subtract any that fall on weekdays inside your range."
         />
       ) : (
-        <Readout title="Between the dates" headline="—" headlineLabel="The end date must be after the start date." rows={[]} />
+        <Readout title="Between the dates" headline="—" headlineLabel={toError || fromError || "The end date must be after the start date."} rows={[]} />
       )}
     </>
   );
@@ -93,17 +107,20 @@ export function DateCalc() {
     () => (from ? dateAddCalc({ from, days: Math.round(num(days)) }) : null),
     [from, days]
   );
+  const fromError = !from ? "Enter a starting date to see the result." : "";
+  const daysError = inputError(days, { label: "the number of days", integer: true });
   return (
     <>
       <div className="instrument">
         <div className="demo-head"><h3>Your date</h3><span>Updates live</span></div>
-        <DateField label="Starting date" value={from} onChange={setFrom} />
+        <DateField label="Starting date" value={from} onChange={setFrom} error={fromError} />
         <NumField
           label="Days to add"
           hint="use a negative number to go backwards"
           value={days}
           onChange={setDays}
           step="1"
+          error={daysError}
         />
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {[30, 60, 90, 180, 365].map((d) => (
@@ -119,7 +136,7 @@ export function DateCalc() {
           ))}
         </div>
       </div>
-      {r ? (
+      {r && !daysError ? (
         <Readout
           title="The date is"
           headline={pretty(r.result).split(", ").slice(1).join(", ")}
@@ -131,7 +148,7 @@ export function DateCalc() {
           note="Counted through real month lengths and leap years — no 30-day-month shortcuts."
         />
       ) : (
-        <Readout title="The date is" headline="—" headlineLabel="Pick a starting date." rows={[]} />
+        <Readout title="The date is" headline="—" headlineLabel={daysError || fromError || "Pick a starting date."} rows={[]} />
       )}
     </>
   );

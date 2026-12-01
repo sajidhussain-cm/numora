@@ -69,8 +69,12 @@ invert to `navy` with white numerals. **No green anywhere** — success and
 - Homepage: pale-surface hero with a cobalt-accented headline, a live
   loan demo card, a stat row; featured calculators (four-up); category
   panels with header bands and counts; the three guides as photo cards;
-  a "how we check our maths" trust band with photo; FAQ.
-- Currency and units are labels, never part of the number string.
+  a "how we check our math" trust band with photo; FAQ.
+- Currency and units are labels, never part of the number string. Units
+  sit in a fixed chip attached to the right of the input they belong to.
+- Invalid input is a designed state, not an accident: the field shows an
+  inline message in `danger`, and the result panel shows a neutral "—"
+  placeholder. A calculator never presents $0.00 as if it were an answer.
 
 ## Admin panel identity
 

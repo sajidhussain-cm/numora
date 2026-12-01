@@ -5,6 +5,7 @@ export const metadata = {
   title: "Terms of Use",
   description:
     "The terms for using Numora: free calculators provided as estimates, accuracy limits, and acceptable use.",
+  alternates: { canonical: "/terms" },
 };
 
 export default async function TermsPage() {
@@ -68,14 +69,16 @@ export default async function TermsPage() {
         </p>
         <h2>Advertising</h2>
         <p>
-          The site may display third-party advertising (including Google
-          AdSense). Advertisements are the responsibility of the advertiser;
-          their presence is not an endorsement.
+          No advertising is currently displayed on the site. If advertising
+          is enabled in the future (including Google AdSense), advertisements
+          will be the responsibility of the advertiser; their presence will
+          not be an endorsement.
         </p>
         <h2>Changes &amp; contact</h2>
         <p>
-          We may update these terms; the current version will always be on
-          this page with its date. Questions about these terms can be sent to{" "}
+          Numora is operated by Sajid Hussain, based in Pakistan. We may
+          update these terms; the current version will always be on this
+          page with its date. Questions about these terms can be sent to{" "}
           {s.contactEmail}.
         </p>
       </div>

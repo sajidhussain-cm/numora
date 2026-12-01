@@ -5,7 +5,7 @@ import {
   gpaCalc, weightedGradeCalc, finalGradeCalc, GRADE_POINTS,
   fmtNum,
 } from "../../lib/calcMath";
-import { NumField, Seg, Readout, num } from "../Fields";
+import { NumField, Seg, Readout, num, inputError } from "../Fields";
 
 export function PercentageCalc() {
   const [mode, setMode] = useState("of");
@@ -27,6 +27,15 @@ export function PercentageCalc() {
       : mode === "what"
         ? ["The part", "The whole"]
         : ["Old value", "New value"];
+  const pctErrors = {
+    a: inputError(a, { label: "the first number" }),
+    b:
+      inputError(b, { label: "the second number" }) ||
+      (a !== "" && mode === "what" && num(b) === 0 ? "The whole cannot be zero — a part of nothing has no percentage." : "") ||
+      (a !== "" && mode === "change" && num(a) === 0 ? "The starting value cannot be zero — change from nothing has no percentage." : ""),
+  };
+  const pctInvalid = Boolean(pctErrors.a || pctErrors.b);
+  const firstPctError = pctErrors.a || pctErrors.b;
   return (
     <>
       <div className="instrument">
@@ -45,8 +54,8 @@ export function PercentageCalc() {
           />
         </div>
         <div className="field-row">
-          <NumField label={labels[0]} value={a} onChange={setA} />
-          <NumField label={labels[1]} value={b} onChange={setB} />
+          <NumField label={labels[0]} value={a} onChange={setA} error={pctErrors.a} />
+          <NumField label={labels[1]} value={b} onChange={setB} error={pctErrors.b} />
         </div>
         <p style={{ color: "var(--ink-soft)", fontSize: 14, margin: 0 }}>
           Picking the right shape is the whole skill — the guide below shows
@@ -54,9 +63,10 @@ export function PercentageCalc() {
         </p>
       </div>
       <Readout
+        placeholder={pctInvalid}
         title="Answer"
         headline={result.headline}
-        headlineLabel={result.label}
+        headlineLabel={pctInvalid ? firstPctError : result.label}
         rows={[]}
         note="Percentage change is always measured against the starting value — a rise from 80 to 100 is +25%, and the fall back is −20%."
       />
@@ -78,6 +88,19 @@ export function GpaCalc() {
   );
   const set = (i, patch) =>
     setRows((prev) => prev.map((row, j) => (j === i ? { ...row, ...patch } : row)));
+  const gpaError =
+    rows.length === 0
+      ? "Add at least one course to see the result."
+      : rows
+          .map((row, i) => {
+            const e = inputError(row.credits, {
+              label: `the credit hours for course ${i + 1}`,
+              minExclusive: 0,
+            });
+            return e ? `Course ${i + 1}: ${e.charAt(0).toLowerCase() + e.slice(1)}` : "";
+          })
+          .find(Boolean) || "";
+  const gpaInvalid = Boolean(gpaError);
   return (
     <>
       <div className="instrument">
@@ -91,6 +114,7 @@ export function GpaCalc() {
               type="number" min="0" step="0.5" value={row.credits}
               onChange={(e) => set(i, { credits: e.target.value })}
               aria-label={`Course ${i + 1} credit hours`}
+              aria-invalid={inputError(row.credits, { label: "credits", minExclusive: 0 }) ? true : undefined}
             />
             <select
               value={row.grade}
@@ -108,6 +132,7 @@ export function GpaCalc() {
             >×</button>
           </div>
         ))}
+        {gpaError ? <p className="form-note" role="alert">{gpaError}</p> : null}
         <button
           type="button" className="add-row"
           onClick={() => setRows((prev) => [...prev, { credits: "3", grade: "B" }])}
@@ -116,9 +141,10 @@ export function GpaCalc() {
         </button>
       </div>
       <Readout
+        placeholder={gpaInvalid}
         title="Your GPA"
         headline={fmtNum(r.gpa)}
-        headlineLabel="on the standard 4.0 scale"
+        headlineLabel={gpaInvalid ? gpaError : "on the standard 4.0 scale"}
         rows={[
           ["Total credit hours", fmtNum(r.totalCredits, 1)],
           ["Quality points", fmtNum(r.qualityPoints, 1)],
@@ -143,6 +169,16 @@ export function WeightedGradeCalc() {
   );
   const set = (i, patch) =>
     setRows((prev) => prev.map((row, j) => (j === i ? { ...row, ...patch } : row)));
+  const wgInvalid =
+    rows.length === 0 ||
+    rows.some(
+      (row) =>
+        inputError(row.score, { label: "a score", min: 0, max: 100 }) ||
+        inputError(row.weight, { label: "a weight", minExclusive: 0, max: 100 })
+    );
+  const wgError = wgInvalid
+    ? "Enter a score and a weight above zero for every component to see the result."
+    : "";
   return (
     <>
       <div className="instrument">
@@ -159,8 +195,8 @@ export function WeightedGradeCalc() {
               />
             </div>
             <div className="field-row">
-              <NumField label="Your score" suffix="%" value={row.score} onChange={(v) => set(i, { score: v })} />
-              <NumField label="Its weight" suffix="% of the grade" value={row.weight} onChange={(v) => set(i, { weight: v })} />
+              <NumField label="Your score" suffix="%" value={row.score} onChange={(v) => set(i, { score: v })} error={inputError(row.score, { label: "a score", min: 0, max: 100 })} />
+              <NumField label="Its weight" suffix="% of the grade" value={row.weight} onChange={(v) => set(i, { weight: v })} error={inputError(row.weight, { label: "a weight", minExclusive: 0, max: 100 })} />
             </div>
             {rows.length > 1 && (
               <button type="button" className="row-del" style={{ width: "auto", padding: "0 12px" }}
@@ -178,9 +214,10 @@ export function WeightedGradeCalc() {
         </button>
       </div>
       <Readout
+        placeholder={wgInvalid}
         title="Current grade"
         headline={fmtNum(r.currentAverage, 1) + "%"}
-        headlineLabel="average across the work graded so far"
+        headlineLabel={wgInvalid ? wgError : "average across the work graded so far"}
         rows={[
           ["Grade already banked", fmtNum(r.earnedPctOfTotal, 1) + " points"],
           ["Weight accounted for", fmtNum(r.weightUsed, 0) + "% of the course"],
@@ -211,11 +248,18 @@ export function FinalGradeCalc() {
       : r.status === "unreachable"
         ? "Unreachable — no final score can get there. The maximum still possible is shown below."
         : "Possible — this is the score to aim for.";
+  const fgErrors = {
+    current: inputError(current, { label: "your current grade", min: 0, max: 100 }),
+    completed: inputError(completed, { label: "the completed weight", min: 0, max: 99 }),
+    target: inputError(target, { label: "a target grade", min: 0, max: 100 }),
+  };
+  const fgInvalid = Object.values(fgErrors).some(Boolean);
+  const firstFgError = Object.values(fgErrors).find(Boolean);
   return (
     <>
       <div className="instrument">
         <div className="demo-head"><h3>Your target</h3><span>Updates live</span></div>
-        <NumField label="Your current grade" suffix="%" value={current} onChange={setCurrent} min="0" max="100" />
+        <NumField label="Your current grade" suffix="%" value={current} onChange={setCurrent} min="0" max="100" error={fgErrors.current} />
         <NumField
           label="Grade already completed"
           hint="if the final is worth 30%, you have completed 70%"
@@ -223,17 +267,19 @@ export function FinalGradeCalc() {
           value={completed}
           onChange={setCompleted}
           min="0" max="99"
+          error={fgErrors.completed}
         />
-        <NumField label="Target course grade" suffix="%" value={target} onChange={setTarget} min="0" max="100" />
+        <NumField label="Target course grade" suffix="%" value={target} onChange={setTarget} min="0" max="100" error={fgErrors.target} />
       </div>
       <Readout
+        placeholder={fgInvalid}
         title="You need on the final"
         headline={
           r.status === "secured" ? "Nothing — it's safe" :
           r.status === "unreachable" ? "Over 100%" :
           fmtNum(r.needed, 1) + "%"
         }
-        headlineLabel={verdict}
+        headlineLabel={fgInvalid ? firstFgError : verdict}
         rows={[
           ["Points already banked", fmtNum(r.banked, 1)],
           ["Weight riding on the final", fmtNum(r.remainingWeight, 0) + "%"],

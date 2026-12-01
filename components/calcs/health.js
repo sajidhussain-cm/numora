@@ -4,7 +4,7 @@ import {
   bmiCalc, calorieCalc, bodyFatCalc, fmtNum,
   lbToKg, ftInToCm,
 } from "../../lib/calcMath";
-import { NumField, Seg, Readout, num } from "../Fields";
+import { NumField, Seg, Readout, num, inputError } from "../Fields";
 
 export function BmiCalc() {
   const [units, setUnits] = useState("metric");
@@ -19,6 +19,26 @@ export function BmiCalc() {
     () => (kg > 0 && cm > 0 ? bmiCalc({ weightKg: kg, heightCm: cm }) : null),
     [kg, cm]
   );
+  const errors =
+    units === "metric"
+      ? {
+          weight: inputError(weight, { label: "a weight", minExclusive: 0 }),
+          height: inputError(heightCm, { label: "a height", minExclusive: 0 }),
+        }
+      : {
+          weight: inputError(lbs, { label: "a weight", minExclusive: 0 }),
+          ft: inputError(ft, { label: "the feet part of the height", min: 0, integer: true }),
+          inch: inputError(inch, { label: "the inches part of the height", min: 0, max: 11.9 }),
+        };
+  const bmiInvalid = Object.values(errors).some(Boolean);
+  const firstBmiError = Object.values(errors).find(Boolean);
+  const bandGap = r
+    ? kg < r.healthyMin
+      ? `${fmtNum(r.healthyMin - kg, 1)} kg below the healthy band`
+      : kg > r.healthyMax
+        ? `${fmtNum(kg - r.healthyMax, 1)} kg above the healthy band`
+        : "Inside the healthy band"
+    : "";
   return (
     <>
       <div className="instrument">
@@ -37,15 +57,15 @@ export function BmiCalc() {
         </div>
         {units === "metric" ? (
           <div className="field-row">
-            <NumField label="Weight" suffix="kg" value={weight} onChange={setWeight} min="0" />
-            <NumField label="Height" suffix="cm" value={heightCm} onChange={setHeightCm} min="0" />
+            <NumField label="Weight" suffix="kg" value={weight} onChange={setWeight} min="0" error={errors.weight} />
+            <NumField label="Height" suffix="cm" value={heightCm} onChange={setHeightCm} min="0" error={errors.height} />
           </div>
         ) : (
           <>
-            <NumField label="Weight" suffix="lb" value={lbs} onChange={setLbs} min="0" />
+            <NumField label="Weight" suffix="lb" value={lbs} onChange={setLbs} min="0" error={errors.weight} />
             <div className="field-row">
-              <NumField label="Height — feet" value={ft} onChange={setFt} min="0" step="1" />
-              <NumField label="Height — inches" value={inch} onChange={setInch} min="0" step="0.5" />
+              <NumField label="Height — feet" value={ft} onChange={setFt} min="0" step="1" error={errors.ft} />
+              <NumField label="Height — inches" value={inch} onChange={setInch} min="0" step="0.5" error={errors.inch} />
             </div>
           </>
         )}
@@ -54,7 +74,7 @@ export function BmiCalc() {
           below explains where it misleads.
         </p>
       </div>
-      {r ? (
+      {r && !bmiInvalid ? (
         <Readout
           title="Your BMI"
           headline={fmtNum(r.value, 1)}
@@ -63,11 +83,13 @@ export function BmiCalc() {
             ["Healthy band starts at", "18.5"],
             ["Healthy band ends at", "24.9"],
             ["Healthy weight for your height", `${fmtNum(r.healthyMin, 1)} – ${fmtNum(r.healthyMax, 1)} kg`],
+            ["Where you sit", bandGap],
+            ["Formula used", "weight (kg) ÷ height (m)²"],
           ]}
           note="BMI cannot distinguish muscle from fat. Very muscular people score high; the body-fat calculator gives the fuller picture."
         />
       ) : (
-        <Readout title="Your BMI" headline="—" headlineLabel="Enter a weight and height." rows={[]} />
+        <Readout title="Your BMI" headline="—" headlineLabel={firstBmiError || "Enter a weight and height above zero."} rows={[]} />
       )}
     </>
   );
@@ -98,6 +120,13 @@ export function CalorieCalc() {
       }),
     [sex, age, weight, height, activity]
   );
+  const calErrors = {
+    age: inputError(age, { label: "an age", min: 1, max: 120, integer: true }),
+    weight: inputError(weight, { label: "a weight", minExclusive: 0 }),
+    height: inputError(height, { label: "a height", minExclusive: 0 }),
+  };
+  const calInvalid = Object.values(calErrors).some(Boolean);
+  const firstCalError = Object.values(calErrors).find(Boolean);
   return (
     <>
       <div className="instrument">
@@ -115,10 +144,10 @@ export function CalorieCalc() {
           />
         </div>
         <div className="field-row">
-          <NumField label="Age" suffix="years" value={age} onChange={setAge} min="1" step="1" />
-          <NumField label="Weight" suffix="kg" value={weight} onChange={setWeight} min="0" />
+          <NumField label="Age" suffix="years" value={age} onChange={setAge} min="1" step="1" error={calErrors.age} />
+          <NumField label="Weight" suffix="kg" value={weight} onChange={setWeight} min="0" error={calErrors.weight} />
         </div>
-        <NumField label="Height" suffix="cm" value={height} onChange={setHeight} min="0" />
+        <NumField label="Height" suffix="cm" value={height} onChange={setHeight} min="0" error={calErrors.height} />
         <div className="field">
           <label>Activity level — be honest</label>
           <select
@@ -137,9 +166,10 @@ export function CalorieCalc() {
         </div>
       </div>
       <Readout
+        placeholder={calInvalid}
         title="Your daily calories"
         headline={`${r.tdee.toLocaleString("en-US")} cal`}
-        headlineLabel="to maintain your current weight (TDEE)"
+        headlineLabel={calInvalid ? firstCalError : "to maintain your current weight (TDEE)"}
         rows={[
           ["BMR — burned at complete rest", `${r.bmr.toLocaleString("en-US")} cal`],
           ["To lose ~0.5 kg a week", `${Math.max(r.lose, 0).toLocaleString("en-US")} cal`],
@@ -163,6 +193,18 @@ export function BodyFatCalc() {
       return null;
     return bodyFatCalc({ sex, heightCm: h, neckCm: n, waistCm: w, hipCm: hp });
   }, [sex, height, neck, waist, hip]);
+  const bfErrors = {
+    height: inputError(height, { label: "a height", minExclusive: 0 }),
+    neck: inputError(neck, { label: "a neck measurement", minExclusive: 0 }),
+    waist:
+      inputError(waist, { label: "a waist measurement", minExclusive: 0 }) ||
+      (num(waist) > 0 && num(neck) > 0 && num(waist) <= num(neck)
+        ? "The waist must be larger than the neck for this formula to work."
+        : ""),
+    hip: sex === "female" ? inputError(hip, { label: "a hip measurement", minExclusive: 0 }) : "",
+  };
+  const bfInvalid = Object.values(bfErrors).some(Boolean);
+  const firstBfError = Object.values(bfErrors).find(Boolean);
   return (
     <>
       <div className="instrument">
@@ -179,20 +221,20 @@ export function BodyFatCalc() {
             ]}
           />
         </div>
-        <NumField label="Height" suffix="cm" value={height} onChange={setHeight} min="0" />
+        <NumField label="Height" suffix="cm" value={height} onChange={setHeight} min="0" error={bfErrors.height} />
         <div className="field-row">
-          <NumField label="Neck" suffix="cm, just below the larynx" value={neck} onChange={setNeck} min="0" />
-          <NumField label="Waist" suffix="cm, at the navel, relaxed" value={waist} onChange={setWaist} min="0" />
+          <NumField label="Neck" suffix="cm, just below the larynx" value={neck} onChange={setNeck} min="0" error={bfErrors.neck} />
+          <NumField label="Waist" suffix="cm, at the navel, relaxed" value={waist} onChange={setWaist} min="0" error={bfErrors.waist} />
         </div>
         {sex === "female" && (
-          <NumField label="Hips" suffix="cm, at the widest point" value={hip} onChange={setHip} min="0" />
+          <NumField label="Hips" suffix="cm, at the widest point" value={hip} onChange={setHip} min="0" error={bfErrors.hip} />
         )}
         <p style={{ color: "var(--ink-soft)", fontSize: 14, margin: 0 }}>
           Tape snug and level, never pulled tight — a compressed measurement
           flatters the result and ruins your tracking.
         </p>
       </div>
-      {r ? (
+      {r && !bfInvalid ? (
         <Readout
           title="Estimated body fat"
           headline={`${fmtNum(r.value, 1)}%`}
@@ -207,7 +249,7 @@ export function BodyFatCalc() {
         <Readout
           title="Estimated body fat"
           headline="—"
-          headlineLabel="Check the measurements — the waist must exceed the neck for the formula to work."
+          headlineLabel={firstBfError || "Check the measurements — the waist must exceed the neck for the formula to work."}
           rows={[]}
         />
       )}

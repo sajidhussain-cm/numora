@@ -5,7 +5,8 @@ import ContactForm from "../../components/ContactForm";
 export const metadata = {
   title: "Contact",
   description:
-    "Report a wrong result, request a calculator, or ask about advertising on Numora.",
+    "Report a wrong result, request a calculator, or ask a question about Numora.",
+  alternates: { canonical: "/contact" },
 };
 
 export default async function ContactPage() {
@@ -21,18 +22,46 @@ export default async function ContactPage() {
           read.
         </p>
       </div>
-      <div style={{ maxWidth: 640 }}>
-        <div className="example-box" style={{ marginTop: 0 }}>
-          <h3>Found a wrong answer?</h3>
-          <p>
-            Tell us the calculator, the exact numbers you entered, and the
-            result you expected (with your source, if you have one). Every
-            report is checked against the published formula — if we are
-            wrong, we fix it and the worked example with it.
-          </p>
-          <p className="res">{settings.contactEmail}</p>
+      <div className="contact-grid">
+        <div>
+          <div className="example-box" style={{ marginTop: 0 }}>
+            <h3>Found a wrong answer?</h3>
+            <p>
+              Tell us the calculator, the exact numbers you entered, and the
+              result you expected (with your source, if you have one). Every
+              report is checked against the published formula — if we are
+              wrong, we fix it and the worked example with it.
+            </p>
+            <p className="res">{settings.contactEmail}</p>
+          </div>
+          <ContactForm email={settings.contactEmail} />
         </div>
-        <ContactForm email={settings.contactEmail} />
+        <aside className="contact-card">
+          <h2>Contact details</h2>
+          <p>
+            <b>Email</b>
+            <br />
+            <span className="res">{settings.contactEmail}</span>
+          </p>
+          <p>
+            <b>Operated by</b>
+            <br />
+            Numora is operated by Sajid Hussain, based in Pakistan.
+          </p>
+          <p>
+            <b>What gets read first</b>
+            <br />
+            Wrong-result reports with the calculator name, your inputs and
+            the expected answer — those are checked against the published
+            formula before anything else.
+          </p>
+          <p>
+            <b>Requesting a calculator</b>
+            <br />
+            The most-asked-for tools get built first. One clear sentence
+            about what you need to calculate is enough.
+          </p>
+        </aside>
       </div>
     </div>
   );

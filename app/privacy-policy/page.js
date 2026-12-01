@@ -4,7 +4,8 @@ import { getSettings } from "../../lib/settings";
 export const metadata = {
   title: "Privacy Policy",
   description:
-    "How Numora handles your information: calculations stay in your browser, what cookies exist, and how advertising works.",
+    "How Numora handles your information: calculations stay in your browser, what cookies exist, and what would happen if advertising is enabled in the future.",
+  alternates: { canonical: "/privacy-policy" },
 };
 
 export default async function PrivacyPage() {
@@ -55,15 +56,16 @@ export default async function PrivacyPage() {
         </p>
         <ul>
           <li>
-            <strong>Advertising cookies.</strong> If advertising is enabled,
-            Google AdSense may set cookies to serve and measure ads,
-            including personalised ads where you have consented. Google&apos;s
-            use of advertising cookies enables it and its partners to serve
-            ads based on your visits to this and other sites. You can opt out
-            of personalised advertising at Google&apos;s Ads Settings
-            (adssettings.google.com) and at aboutads.info. In the EEA, UK and
-            Switzerland, ads are served under Google&apos;s consent
-            requirements.
+            <strong>Advertising cookies.</strong> No advertising is
+            currently enabled on {s.siteName}. If advertising is enabled in
+            the future, Google AdSense may set cookies to serve and measure
+            ads, including personalized ads where you have consented.
+            Google&apos;s use of advertising cookies would enable it and its
+            partners to serve ads based on your visits to this and other
+            sites. You can opt out of personalized advertising at
+            Google&apos;s Ads Settings (adssettings.google.com) and at
+            aboutads.info. In the EEA, UK and Switzerland, ads would be
+            served under Google&apos;s consent requirements.
           </li>
           <li>
             <strong>Admin session cookie.</strong> A single strictly-necessary
@@ -86,8 +88,9 @@ export default async function PrivacyPage() {
         </p>
         <h2>Your rights &amp; contact</h2>
         <p>
-          Depending on where you live, you may have rights to access, correct
-          or delete personal data held about you. Because we hold essentially
+          Numora is operated by Sajid Hussain, based in Pakistan. Depending
+          on where you live, you may have rights to access, correct or
+          delete personal data held about you. Because we hold essentially
           none beyond email you have sent us, most requests resolve to that
           correspondence — write to {s.contactEmail} and we will act on it.
           Changes to this policy will be posted on this page with a new

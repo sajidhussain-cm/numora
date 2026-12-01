@@ -6,12 +6,15 @@ import { useState } from "react";
 // privacy architecture — and the page says exactly that.
 export default function ContactForm({ email }) {
   const [name, setName] = useState("");
+  const [senderEmail, setSenderEmail] = useState("");
   const [topic, setTopic] = useState("A calculation looks wrong");
   const [message, setMessage] = useState("");
   const href = `mailto:${email}?subject=${encodeURIComponent(
     `[Numora] ${topic}`
   )}&body=${encodeURIComponent(
-    `${message}\n\n— ${name || "A Numora visitor"}`
+    `${message}\n\n— ${name || "A Numora visitor"}\nReply to: ${
+      senderEmail || "not provided"
+    }`
   )}`;
   const inputStyle = {
     width: "100%", font: "inherit", padding: "11px 13px",
@@ -23,6 +26,21 @@ export default function ContactForm({ email }) {
       <div className="field">
         <label>Your name (optional)</label>
         <input type="text" value={name} onChange={(e) => setName(e.target.value)} style={inputStyle} />
+      </div>
+      <div className="field">
+        <label>Your email — so we can reply</label>
+        <input
+          type="email"
+          value={senderEmail}
+          onChange={(e) => setSenderEmail(e.target.value)}
+          style={inputStyle}
+          placeholder="you@example.com"
+          autoComplete="email"
+        />
+        <p style={{ color: "var(--ink-soft)", fontSize: 13.5, margin: "6px 0 0" }}>
+          It is added to the draft as the reply address — without it, we read
+          your message but cannot write back.
+        </p>
       </div>
       <div className="field">
         <label>What is it about?</label>

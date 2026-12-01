@@ -17,9 +17,14 @@ export async function generateMetadata({ params }) {
   const calc = getCalculator(params.slug);
   if (!calc) return {};
   return {
-    title: `${calc.name} — with the working shown`,
+    title: calc.name,
     description: calc.short,
-    openGraph: { title: `${calc.name} | Numora`, description: calc.short },
+    alternates: { canonical: `/calculators/${calc.slug}` },
+    openGraph: {
+      title: `${calc.name} — with the working shown | Numora`,
+      description: calc.short,
+      url: `/calculators/${calc.slug}`,
+    },
   };
 }
 

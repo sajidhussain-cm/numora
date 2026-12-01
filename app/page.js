@@ -8,6 +8,13 @@ import GuideCard from "../components/GuideCard";
 import HomeDemo from "../components/HomeDemo";
 import Reveal from "../components/Reveal";
 
+export const metadata = {
+  // Absolute: the homepage shares a segment with the root layout, so the
+  // layout's title template does not wrap it — spell the full pattern out.
+  title: { absolute: "Everyday calculators — with the working shown | Numora" },
+  alternates: { canonical: "/" },
+};
+
 export default async function HomePage() {
   const settings = await getSettings();
   const enabled = CALCULATORS.filter(
@@ -130,7 +137,7 @@ export default async function HomePage() {
       <section className="trust-band">
         <div className="wrap section">
           <div className="section-head">
-            <h2>How we check our maths</h2>
+            <h2>How we check our math</h2>
             <div className="rule" />
           </div>
           <div className="trust-grid">
@@ -145,7 +152,7 @@ export default async function HomePage() {
                 <h3>Published formulas</h3>
                 <p>
                   Every calculator prints the formula it uses, in plain language,
-                  on its own page. If our maths is wrong, you can point at the
+                  on its own page. If our math is wrong, you can point at the
                   exact line where.
                 </p>
               </div>
@@ -179,7 +186,7 @@ export default async function HomePage() {
           {[
             {
               q: "Are the calculators really free?",
-              a: "Yes — every calculator and guide, with no sign-up, no limits and no premium tier. The site is supported by advertising, which is why it can stay that way.",
+              a: "Yes — every calculator and guide is free to use, with no sign-up, no limits and no premium tier.",
             },
             {
               q: "Can I trust the results?",
@@ -187,7 +194,7 @@ export default async function HomePage() {
             },
             {
               q: "What happens to the numbers I type?",
-              a: "Nothing leaves your device. The maths runs in your browser's own code; there is no account, no upload and no history kept on any server.",
+              a: "Nothing leaves your device. The math runs in your browser's own code; there is no account, no upload and no history kept on any server.",
             },
             {
               q: "A calculator I need is missing. Will you add it?",

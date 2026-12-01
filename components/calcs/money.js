@@ -4,12 +4,19 @@ import {
   loanCalc, mortgageCalc, compoundCalc, savingsGoalCalc, salaryCalc,
   discountCalc, tipCalc, fmtMoney, fmtNum,
 } from "../../lib/calcMath";
-import { NumField, Seg, Readout, num } from "../Fields";
+import { NumField, Seg, Readout, num, inputError } from "../Fields";
 
 export function LoanCalc() {
   const [principal, setPrincipal] = useState("20000");
   const [rate, setRate] = useState("7.5");
   const [months, setMonths] = useState("48");
+  const errors = {
+    principal: inputError(principal, { label: "a loan amount", minExclusive: 0 }),
+    rate: inputError(rate, { label: "the interest rate", min: 0 }),
+    months: inputError(months, { label: "the term in months", min: 1, max: 600, integer: true }),
+  };
+  const invalid = Boolean(errors.principal || errors.rate || errors.months);
+  const firstError = errors.principal || errors.rate || errors.months;
   const r = useMemo(
     () =>
       loanCalc({
@@ -40,22 +47,32 @@ export function LoanCalc() {
     <>
       <div className="instrument">
         <div className="demo-head"><h3>Your loan</h3><span>Updates live</span></div>
-        <NumField label="Loan amount" value={principal} onChange={setPrincipal} min="0" />
-        <NumField label="Yearly interest rate" suffix="%" value={rate} onChange={setRate} min="0" step="0.01" />
-        <NumField label="Term" suffix="months" value={months} onChange={setMonths} min="1" step="1" />
-        <h3 style={{ marginTop: 22, fontSize: 17 }}>Repayment schedule — first year</h3>
-        <div className="table-scroll">{table(firstRows)}</div>
-        {restRows.length > 0 && (
-          <details className="more-rows">
-            <summary>Show the remaining {restRows.length} months</summary>
-            <div className="table-scroll">{table(restRows)}</div>
-          </details>
+        <NumField label="Loan amount" value={principal} onChange={setPrincipal} min="0" error={errors.principal} />
+        <NumField label="Yearly interest rate" suffix="%" value={rate} onChange={setRate} min="0" step="0.01" error={errors.rate} />
+        <NumField label="Term" suffix="months" value={months} onChange={setMonths} min="1" step="1" error={errors.months} />
+        {invalid ? (
+          <p style={{ color: "var(--ink-soft)", fontSize: 14, margin: 0 }}>
+            The repayment schedule appears here once the loan details above
+            are valid.
+          </p>
+        ) : (
+          <>
+            <h3 style={{ marginTop: 22, fontSize: 17 }}>Repayment schedule — first year</h3>
+            <div className="table-scroll">{table(firstRows)}</div>
+            {restRows.length > 0 && (
+              <details className="more-rows">
+                <summary>Show the remaining {restRows.length} months</summary>
+                <div className="table-scroll">{table(restRows)}</div>
+              </details>
+            )}
+          </>
         )}
       </div>
       <Readout
+        placeholder={invalid}
         title="Your payment"
         headline={fmtMoney(r.payment)}
-        headlineLabel="per month, every month, until the loan is cleared"
+        headlineLabel={invalid ? firstError : "per month, every month, until the loan is cleared"}
         rows={[
           ["Total you will repay", fmtMoney(r.totalPaid)],
           ["Total interest", fmtMoney(r.totalInterest)],
@@ -89,38 +106,52 @@ export function MortgageCalc() {
     [price, down, rate, years, tax, ins]
   );
   const downPct = num(price) > 0 ? (num(down) / num(price)) * 100 : 0;
+  const errors = {
+    price: inputError(price, { label: "a home price", minExclusive: 0 }),
+    down:
+      inputError(down, { label: "a down payment", min: 0 }) ||
+      (num(down) > num(price) ? "The down payment cannot be more than the home price." : ""),
+    rate: inputError(rate, { label: "the interest rate", min: 0 }),
+    years: inputError(years, { label: "the term in years", min: 1, max: 50, integer: true }),
+    tax: inputError(tax, { label: "the tax rate", min: 0 }),
+    ins: inputError(ins, { label: "the yearly insurance amount", min: 0 }),
+  };
+  const invalid = Object.values(errors).some(Boolean);
+  const firstError = Object.values(errors).find(Boolean);
   return (
     <>
       <div className="instrument">
         <div className="demo-head"><h3>Your mortgage</h3><span>Updates live</span></div>
-        <NumField label="Home price" value={price} onChange={setPrice} min="0" />
-        <NumField label="Down payment" hint={`${fmtNum(downPct, 1)}% of the price`} value={down} onChange={setDown} min="0" />
+        <NumField label="Home price" value={price} onChange={setPrice} min="0" error={errors.price} />
+        <NumField label="Down payment" hint={`${fmtNum(downPct, 1)}% of the price`} value={down} onChange={setDown} min="0" error={errors.down} />
         <div className="field-row">
-          <NumField label="Interest rate" suffix="%" value={rate} onChange={setRate} min="0" step="0.01" />
-          <NumField label="Term" suffix="years" value={years} onChange={setYears} min="1" step="1" />
+          <NumField label="Interest rate" suffix="%" value={rate} onChange={setRate} min="0" step="0.01" error={errors.rate} />
+          <NumField label="Term" suffix="years" value={years} onChange={setYears} min="1" step="1" error={errors.years} />
         </div>
         <div className="field-row">
-          <NumField label="Property tax" suffix="% of price, per year" value={tax} onChange={setTax} min="0" step="0.01" />
-          <NumField label="Home insurance" suffix="per year" value={ins} onChange={setIns} min="0" />
+          <NumField label="Property tax" suffix="% of price, per year" value={tax} onChange={setTax} min="0" step="0.01" error={errors.tax} />
+          <NumField label="Home insurance" suffix="per year" value={ins} onChange={setIns} min="0" error={errors.ins} />
         </div>
         <p className="hint" style={{ color: "var(--ink-soft)", fontSize: 13.5 }}>
-          PMI is estimated at 0.5% of the loan per year and only applies while the
-          down payment is under 20%.
+          PMI is estimated at 0.5% of the loan per year and only applies while
+          your equity is under 20% of the home&apos;s value (loan-to-value
+          above 80%).
         </p>
       </div>
       <Readout
+        placeholder={invalid}
         title="True monthly cost"
         headline={fmtMoney(r.monthly)}
-        headlineLabel="everything included — the figure to budget with"
+        headlineLabel={invalid ? firstError : "everything included — the figure to budget with"}
         rows={[
           ["Loan amount", fmtMoney(r.loan)],
           ["Principal & interest", fmtMoney(r.pi)],
           ["Property tax", fmtMoney(r.taxMonthly)],
           ["Insurance", fmtMoney(r.insMonthly)],
-          ["PMI", r.pmiMonthly > 0 ? fmtMoney(r.pmiMonthly) : "None — 20%+ down"],
+          ["PMI", r.pmiMonthly > 0 ? fmtMoney(r.pmiMonthly) : "None — 20%+ equity (LTV 80%)"],
           ["Total interest over the term", fmtMoney(r.totalInterest)],
         ]}
-        note="Tax and insurance are collected monthly into escrow by most lenders. When the down payment reaches 20%, the PMI line disappears."
+        note="Tax and insurance are collected monthly into escrow by most lenders. PMI is charged while you own less than 20% of the home's value (loan-to-value above 80%); once your equity reaches 20% (LTV 80%), you can usually have it removed."
       />
     </>
   );
@@ -144,15 +175,27 @@ export function CompoundCalc() {
     [principal, monthly, rate, years, freq]
   );
   const maxBal = Math.max(...r.yearly.map((y) => y.balance), 1);
+  const errors = {
+    principal: inputError(principal, { label: "a starting amount", min: 0 }),
+    monthly: inputError(monthly, { label: "a monthly contribution", min: 0 }),
+    rate: inputError(rate, { label: "the yearly return", min: -99 }),
+    years: inputError(years, { label: "the number of years", min: 1, max: 60, integer: true }),
+  };
+  const bothZero =
+    !errors.principal && !errors.monthly && num(principal) === 0 && num(monthly) === 0
+      ? "Enter a starting amount or a monthly contribution — with both at zero there is nothing to grow."
+      : "";
+  const invalid = Boolean(errors.principal || errors.monthly || errors.rate || errors.years || bothZero);
+  const firstError = errors.principal || errors.monthly || errors.rate || errors.years || bothZero;
   return (
     <>
       <div className="instrument">
         <div className="demo-head"><h3>Your savings</h3><span>Updates live</span></div>
-        <NumField label="Starting amount" value={principal} onChange={setPrincipal} min="0" />
-        <NumField label="Monthly contribution" value={monthly} onChange={setMonthly} min="0" />
+        <NumField label="Starting amount" value={principal} onChange={setPrincipal} min="0" error={errors.principal} />
+        <NumField label="Monthly contribution" value={monthly} onChange={setMonthly} min="0" error={errors.monthly} />
         <div className="field-row">
-          <NumField label="Yearly return" suffix="%" value={rate} onChange={setRate} step="0.1" />
-          <NumField label="For" suffix="years" value={years} onChange={setYears} min="1" step="1" />
+          <NumField label="Yearly return" suffix="%" value={rate} onChange={setRate} step="0.1" error={errors.rate} />
+          <NumField label="For" suffix="years" value={years} onChange={setYears} min="1" step="1" error={errors.years} />
         </div>
         <div className="field">
           <label>Compounding</label>
@@ -168,25 +211,36 @@ export function CompoundCalc() {
             ]}
           />
         </div>
-        <h3 style={{ marginTop: 6, fontSize: 17 }}>Year by year</h3>
-        <div className="table-scroll">
-          <table className="data">
-            <thead><tr><th>Year</th><th>Balance</th><th>You put in</th><th>Interest</th></tr></thead>
-            <tbody>
-              {r.yearly.map((y) => (
-                <tr key={y.year}>
-                  <td>{y.year}</td><td>{fmtNum(y.balance)}</td>
-                  <td>{fmtNum(y.contributed)}</td><td>{fmtNum(y.interest)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        {bothZero ? <p className="form-note" role="alert">{bothZero}</p> : null}
+        {invalid ? (
+          <p style={{ color: "var(--ink-soft)", fontSize: 14, margin: 0 }}>
+            The year-by-year table appears here once the fields above are
+            valid.
+          </p>
+        ) : (
+          <>
+            <h3 style={{ marginTop: 6, fontSize: 17 }}>Year by year</h3>
+            <div className="table-scroll">
+              <table className="data">
+                <thead><tr><th>Year</th><th>Balance</th><th>You put in</th><th>Interest</th></tr></thead>
+                <tbody>
+                  {r.yearly.map((y) => (
+                    <tr key={y.year}>
+                      <td>{y.year}</td><td>{fmtNum(y.balance)}</td>
+                      <td>{fmtNum(y.contributed)}</td><td>{fmtNum(y.interest)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </div>
       <Readout
+        placeholder={invalid}
         title="Projected balance"
         headline={fmtMoney(r.futureValue)}
-        headlineLabel={`after ${num(years, 0)} years at ${rate}%`}
+        headlineLabel={invalid ? firstError : `after ${num(years, 0)} years at ${rate}%`}
         rows={[
           ["You will have put in", fmtMoney(r.totalContributed)],
           ["Interest does the rest", fmtMoney(r.interestEarned)],
@@ -194,6 +248,7 @@ export function CompoundCalc() {
         note="A steady-rate projection, not a promise — real investment returns vary year to year."
       >
       </Readout>
+      {!invalid && (
       <div style={{ gridColumn: "1 / -1" }}>
         <div className="readout" style={{ position: "static" }}>
           <h2>Growth curve — balance by year</h2>
@@ -210,6 +265,7 @@ export function CompoundCalc() {
           <p className="note">Hover a bar for its year-end balance. Notice the curve bending upward — that bend is compounding.</p>
         </div>
       </div>
+      )}
     </>
   );
 }
@@ -229,21 +285,35 @@ export function SavingsGoalCalc() {
       }),
     [target, initial, rate, years]
   );
+  const errors = {
+    target: inputError(target, { label: "a target amount", minExclusive: 0 }),
+    initial: inputError(initial, { label: "the amount already saved", min: 0 }),
+    rate: inputError(rate, { label: "the savings rate", min: 0 }),
+    years: inputError(years, { label: "the time to save", minExclusive: 0, max: 50 }),
+  };
+  const covered =
+    !errors.target && !errors.initial && num(initial) >= num(target) && num(target) > 0
+      ? "Your existing savings already cover this target — no monthly deposit is needed."
+      : "";
+  const invalid = Boolean(errors.target || errors.initial || errors.rate || errors.years || covered);
+  const firstError = errors.target || errors.initial || errors.rate || errors.years || covered;
   return (
     <>
       <div className="instrument">
         <div className="demo-head"><h3>Your goal</h3><span>Updates live</span></div>
-        <NumField label="Your target" value={target} onChange={setTarget} min="0" />
-        <NumField label="Already saved" value={initial} onChange={setInitial} min="0" />
+        <NumField label="Your target" value={target} onChange={setTarget} min="0" error={errors.target} />
+        <NumField label="Already saved" value={initial} onChange={setInitial} min="0" error={errors.initial} />
         <div className="field-row">
-          <NumField label="Savings account rate" suffix="%" value={rate} onChange={setRate} min="0" step="0.1" />
-          <NumField label="Time to save" suffix="years" value={years} onChange={setYears} min="1" step="0.5" />
+          <NumField label="Savings account rate" suffix="%" value={rate} onChange={setRate} min="0" step="0.1" error={errors.rate} />
+          <NumField label="Time to save" suffix="years" value={years} onChange={setYears} min="1" step="0.5" error={errors.years} />
         </div>
+        {covered ? <p className="form-note" role="alert">{covered}</p> : null}
       </div>
       <Readout
+        placeholder={invalid}
         title="Save this much"
         headline={fmtMoney(r.monthly)}
-        headlineLabel="every month, starting now"
+        headlineLabel={invalid ? firstError : "every month, starting now"}
         rows={[
           ["Your deposits will total", fmtMoney(r.totalDeposits)],
           ["Interest contributes", fmtMoney(Math.max(0, r.interestEarned))],
@@ -268,6 +338,12 @@ export function SalaryCalc() {
       }),
     [amount, per, hours]
   );
+  const errors = {
+    amount: inputError(amount, { label: "a pay amount", minExclusive: 0 }),
+    hours: inputError(hours, { label: "the hours per week", minExclusive: 0, max: 100 }),
+  };
+  const invalid = Boolean(errors.amount || errors.hours);
+  const firstError = errors.amount || errors.hours;
   return (
     <>
       <div className="instrument">
@@ -286,13 +362,14 @@ export function SalaryCalc() {
             ]}
           />
         </div>
-        <NumField label="Amount" value={amount} onChange={setAmount} min="0" />
-        <NumField label="Hours per week" value={hours} onChange={setHours} min="1" step="0.5" />
+        <NumField label="Amount" value={amount} onChange={setAmount} min="0" error={errors.amount} />
+        <NumField label="Hours per week" value={hours} onChange={setHours} min="1" step="0.5" error={errors.hours} />
       </div>
       <Readout
+        placeholder={invalid}
         title="The same pay, every way"
         headline={fmtMoney(r.yearly)}
-        headlineLabel="per year, before tax"
+        headlineLabel={invalid ? firstError : "per year, before tax"}
         rows={[
           ["Hourly", fmtMoney(r.hourly)],
           ["Daily (5-day week)", fmtMoney(r.daily)],
@@ -320,25 +397,34 @@ export function DiscountCalc() {
       }),
     [price, off, extra, tax]
   );
+  const errors = {
+    price: inputError(price, { label: "an original price", minExclusive: 0 }),
+    off: inputError(off, { label: "the discount", min: 0, max: 100 }),
+    extra: inputError(extra, { label: "the extra discount", min: 0, max: 100 }),
+    tax: inputError(tax, { label: "the sales tax rate", min: 0 }),
+  };
+  const invalid = Object.values(errors).some(Boolean);
+  const firstError = Object.values(errors).find(Boolean);
   return (
     <>
       <div className="instrument">
         <div className="demo-head"><h3>Your discount</h3><span>Updates live</span></div>
-        <NumField label="Original price" value={price} onChange={setPrice} min="0" />
+        <NumField label="Original price" value={price} onChange={setPrice} min="0" error={errors.price} />
         <div className="field-row">
-          <NumField label="Discount" suffix="% off" value={off} onChange={setOff} min="0" max="100" />
-          <NumField label="Extra discount" suffix="% off, applied after" value={extra} onChange={setExtra} min="0" max="100" />
+          <NumField label="Discount" suffix="% off" value={off} onChange={setOff} min="0" max="100" error={errors.off} />
+          <NumField label="Extra discount" suffix="% off, applied after" value={extra} onChange={setExtra} min="0" max="100" error={errors.extra} />
         </div>
-        <NumField label="Sales tax" suffix="% (optional)" value={tax} onChange={setTax} min="0" step="0.1" />
+        <NumField label="Sales tax" suffix="% (optional)" value={tax} onChange={setTax} min="0" step="0.1" error={errors.tax} />
         <label style={{ fontWeight: 600, fontSize: 14.5, display: "block", marginBottom: 6 }}>
           Discount strength — {fmtNum(num(off), 0)}% off
         </label>
         <input type="range" min="0" max="90" step="1" value={num(off)} onChange={(e) => setOff(e.target.value)} aria-label="Discount percent slider" />
       </div>
       <Readout
+        placeholder={invalid}
         title="You actually pay"
         headline={fmtMoney(num(tax) > 0 ? r.totalWithTax : r.finalPrice)}
-        headlineLabel={num(tax) > 0 ? "including tax on the discounted price" : "at the till, before tax"}
+        headlineLabel={invalid ? firstError : num(tax) > 0 ? "including tax on the discounted price" : "at checkout, before tax"}
         rows={[
           ["After the first discount", fmtMoney(r.afterFirst)],
           ["Final sale price", fmtMoney(r.finalPrice)],
@@ -365,11 +451,18 @@ export function TipCalc() {
       }),
     [bill, tipPct, people]
   );
+  const errors = {
+    bill: inputError(bill, { label: "a bill total", minExclusive: 0 }),
+    tipPct: inputError(tipPct, { label: "the tip percentage", min: 0 }),
+    people: inputError(people, { label: "the number of people", min: 1, max: 100, integer: true }),
+  };
+  const invalid = Object.values(errors).some(Boolean);
+  const firstError = Object.values(errors).find(Boolean);
   return (
     <>
       <div className="instrument">
         <div className="demo-head"><h3>Your bill</h3><span>Updates live</span></div>
-        <NumField label="Bill total" hint="before tip" value={bill} onChange={setBill} min="0" />
+        <NumField label="Bill total" hint="before tip" value={bill} onChange={setBill} min="0" error={errors.bill} />
         <div className="field">
           <label>Tip</label>
           <Seg
@@ -385,13 +478,14 @@ export function TipCalc() {
             ]}
           />
         </div>
-        <NumField label="Tip percentage" suffix="%" value={tipPct} onChange={setTipPct} min="0" step="0.5" />
-        <NumField label="People splitting" value={people} onChange={setPeople} min="1" step="1" />
+        <NumField label="Tip percentage" suffix="%" value={tipPct} onChange={setTipPct} min="0" step="0.5" error={errors.tipPct} />
+        <NumField label="People splitting" value={people} onChange={setPeople} min="1" step="1" error={errors.people} />
       </div>
       <Readout
+        placeholder={invalid}
         title="Each person pays"
         headline={fmtMoney(r.perPerson)}
-        headlineLabel={num(people, 1) > 1 ? `split ${num(people, 1)} ways, tip included` : "just you — total including tip"}
+        headlineLabel={invalid ? firstError : num(people, 1) > 1 ? `split ${num(people, 1)} ways, tip included` : "just you — total including tip"}
         rows={[
           ["Tip", fmtMoney(r.tip)],
           ["Bill + tip", fmtMoney(r.total)],

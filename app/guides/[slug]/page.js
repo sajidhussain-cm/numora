@@ -11,7 +11,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const g = getGuide(params.slug);
   if (!g) return {};
-  return { title: g.title, description: g.description };
+  return {
+    title: g.title,
+    description: g.description,
+    alternates: { canonical: `/guides/${g.slug}` },
+  };
 }
 
 export default function GuidePage({ params }) {

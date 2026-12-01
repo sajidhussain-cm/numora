@@ -13,12 +13,13 @@ export default function Reveal({ children, className = "", delay = 0 }) {
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
+    // Transform only — never opacity (QA finding M5): content must stay at
+    // full contrast even before its scroll trigger fires.
     const tween = gsap.fromTo(
       el,
-      { y: 14, opacity: 0 },
+      { y: 14 },
       {
         y: 0,
-        opacity: 1,
         duration: 0.55,
         delay,
         ease: "power2.out",

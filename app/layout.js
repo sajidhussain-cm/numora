@@ -23,8 +23,8 @@ export async function generateMetadata() {
   return {
     metadataBase: new URL(SITE_URL),
     title: {
-      default: `${s.siteName} — ${s.tagline}`,
-      template: `%s | ${s.siteName}`,
+      default: `Everyday calculators — with the working shown | ${s.siteName}`,
+      template: `%s — with the working shown | ${s.siteName}`,
     },
     description: s.description,
     openGraph: {
@@ -33,11 +33,20 @@ export async function generateMetadata() {
       title: `${s.siteName} — ${s.tagline}`,
       description: s.description,
       url: SITE_URL,
+      images: [
+        {
+          url: "/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: `${s.siteName} — everyday calculators, with the working shown`,
+        },
+      ],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title: `${s.siteName} — ${s.tagline}`,
       description: s.description,
+      images: ["/og-image.png"],
     },
   };
 }

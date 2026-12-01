@@ -14,7 +14,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const cat = getCategory(params.slug);
   if (!cat) return {};
-  return { title: `${cat.name} Calculators`, description: cat.blurb };
+  return {
+    title: `${cat.name} Calculators`,
+    description: cat.blurb,
+    alternates: { canonical: `/category/${cat.slug}` },
+  };
 }
 
 export default async function CategoryPage({ params }) {
@@ -38,6 +42,21 @@ export default async function CategoryPage({ params }) {
         {calcs.map((c) => (
           <CalcCard key={c.slug} calc={c} />
         ))}
+        {/* Balance the final row (QA finding M7): fill the empty slots with
+            useful routes instead of leaving gaps. */}
+        {[
+          { href: "/calculators", kicker: "Everything", title: "All calculators", text: "The full catalogue across all four categories, in one index.", go: "Browse all →" },
+          { href: "/guides", kicker: "Go deeper", title: "Read the guides", text: "The ideas behind the calculators, explained with real numbers.", go: "Browse guides →" },
+        ]
+          .slice(0, (3 - (calcs.length % 3)) % 3)
+          .map((f) => (
+            <Link key={f.href} href={f.href} className="calc-card">
+              <span className="kicker">{f.kicker}</span>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+              <span className="go">{f.go}</span>
+            </Link>
+          ))}
       </div>
       <section className="section">
         <div className="section-head">

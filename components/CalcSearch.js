@@ -1,6 +1,24 @@
 "use client";
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import CalcCard from "./CalcCard";
+
+const FILLERS = [
+  {
+    href: "/contact",
+    kicker: "Missing one?",
+    title: "Request a calculator",
+    text: "Tell us what you need to calculate — the most-asked-for tools get built first.",
+    go: "Request it →",
+  },
+  {
+    href: "/guides",
+    kicker: "Go deeper",
+    title: "Read the guides",
+    text: "Compound interest, BMI and GPA explained properly, with the numbers worked in the open.",
+    go: "Browse guides →",
+  },
+];
 
 // Live search over the calculator catalogue — matches names, plain-language
 // descriptions and the keywords people actually type ("emi", "how old am i").
@@ -32,6 +50,17 @@ export default function CalcSearch({ calcs }) {
           {results.map((c) => (
             <CalcCard key={c.slug} calc={c} />
           ))}
+          {/* Balance the final row of the full catalogue (17 cards) with
+              useful tiles instead of empty slots (QA finding M7). */}
+          {!q.trim() &&
+            FILLERS.slice(0, (3 - (results.length % 3)) % 3).map((f) => (
+              <Link key={f.href} href={f.href} className="calc-card">
+                <span className="kicker">{f.kicker}</span>
+                <h3>{f.title}</h3>
+                <p>{f.text}</p>
+                <span className="go">{f.go}</span>
+              </Link>
+            ))}
         </div>
       ) : (
         <p style={{ color: "var(--ink-soft)" }}>

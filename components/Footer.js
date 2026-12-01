@@ -22,12 +22,11 @@ export default function Footer({ settings }) {
               tracking of your numbers.
             </p>
           </div>
-          {CATEGORIES.slice(0, 2).map((cat) => (
+          {CATEGORIES.map((cat) => (
             <div key={cat.slug}>
               <h4>{cat.name}</h4>
               {calculatorsInCategory(cat.slug)
                 .filter((c) => enabled(c.slug))
-                .slice(0, 6)
                 .map((c) => (
                   <Link key={c.slug} href={`/calculators/${c.slug}`}>
                     {c.name}

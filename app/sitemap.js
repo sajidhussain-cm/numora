@@ -7,10 +7,10 @@ import { getSettings } from "../lib/settings";
 export default async function sitemap() {
   const settings = await getSettings();
   const enabled = (slug) => settings.calculators[slug]?.enabled !== false;
-  const now = new Date();
+  // No lastModified (QA finding M8): a uniform generated timestamp is worse
+  // than none — omit it until real per-page dates exist.
   const entry = (path, priority, changeFrequency = "monthly") => ({
     url: `${SITE_URL}${path}`,
-    lastModified: now,
     changeFrequency,
     priority,
   });
