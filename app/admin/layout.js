@@ -18,8 +18,8 @@ export default function AdminLayout({ children }) {
     <div className="admin-shell">
       <aside className="admin-side">
         <div className="admin-brand">
-          <span className="n">{SITE_NAME.charAt(0)}</span>
-          {SITE_NAME.slice(1)}
+          <span className="logo-tile">{SITE_NAME.charAt(0)}</span>
+          <span>{SITE_NAME}</span>
         </div>
         <div className="admin-sub">Back office</div>
         <nav className="admin-nav" aria-label="Admin">

@@ -7,81 +7,82 @@ wrong.
 
 ## Concept
 
-**The draughtsman's worksheet.** Numora is a precision instrument you can
-read like a notebook: warm graph paper, deep ink-navy structure, amber
-highlights where a teacher's pencil would underline the answer. Numbers are
-set in a mono face and treated as the heroes of every page. The feeling to
-aim for: a well-kept ledger crossed with a modern instrument panel — calm,
-exact, trustworthy. Nothing glows, nothing gradients for decoration's sake;
-depth comes from rules, grids and type.
+**The Ledger.** Numora reads like the public face of a long-established
+bank or professional institution: white pages, bank-navy structure, one
+cobalt blue for action, dense factual grids, and figures set in tabular
+numerals throughout. No textures, no decoration for its own sake — trust
+comes from order, alignment and restraint. The feeling to aim for: a
+printed annual statement crossed with a modern banking dashboard — calm,
+exact, verifiable.
 
 Distinct from the owner's other sites on purpose: not 4B's emerald/gold
 serif luxury, not MyPDF's pink/violet, not SnipLink's lavender, not SMSA's
 vermillion on white, not Stackloria's crimson editorial. Numora is
-**paper, ink and amber**.
+**white, navy and cobalt**.
 
 ## Tokens
 
 ```yaml
 color:
-  paper:        "#F6F1E7"   # warm worksheet paper — page background
-  paper-deep:   "#EFE7D6"   # recessed panels, table stripes
-  card:         "#FFFDF7"   # calculator + content cards
-  ink:          "#17293B"   # primary text, header structure
-  ink-deep:     "#0E1B28"   # footer, admin sidebar, hero base
-  ink-soft:     "#54626E"   # secondary text
-  line:         "#D9CFB8"   # hairlines, graph rules
-  line-strong:  "#B9AB8C"
-  amber:        "#D98E1B"   # the pencil underline — accents, active states
-  amber-deep:   "#B06F0E"   # amber text on paper (contrast-safe)
-  amber-tint:   "#F7E7C6"   # result washes, callouts
-  petrol:       "#175263"   # secondary accent — links, category colour 2
-  petrol-tint:  "#DCE9EA"
-  danger:       "#B3372C"
-  ok:           "#2E7D4F"
+  bg:           "#FFFFFF"   # page background
+  surface:      "#F5F8FA"   # recessed bands — hero, trust band, table stripes
+  surface-2:    "#EDF2F6"   # deeper recess — chips, mobile nav
+  ink:          "#13222D"   # primary text
+  muted:        "#55687A"   # secondary text
+  line:         "#D7E0E8"   # hairlines, card borders
+  line-strong:  "#B9C9D6"   # table rules, input borders
+  navy:         "#0B3556"   # bank navy — headings, result panels, footer
+  navy-deep:    "#082942"   # footer base, announcement bar, admin sidebar
+  blue:         "#0B65A0"   # cobalt — links, buttons, active states
+  blue-dark:    "#084E7C"   # cobalt hover / pressed
+  blue-tint:    "#E3EEF6"   # callouts, worked-example boxes
+  danger:       "#B3372C"   # errors and warnings only
 type:
-  display: "Space Grotesk"   # headings — technical, characterful grotesque
-  body:    "Inter"           # reading text
-  mono:    "Space Mono"      # every number, result, formula and table figure
+  display: "Libre Franklin"  # headings — extra-bold institutional grotesque
+  body:    "IBM Plex Sans"   # reading text, labels, figures
 radius:
-  card: 10px                 # deliberately squarer than the owner's other sites
-  control: 8px
+  card: 6px                  # deliberately squarer than the owner's other sites
+  panel: 8px                 # instruments, demo card, admin panels
 shadow:
-  card: "0 1px 0 rgba(23,41,59,.05), 0 12px 28px -18px rgba(23,41,59,.35)"
-  frame: "0 24px 60px -30px rgba(14,27,40,.5)"
+  card: "0 1px 2px rgba(11,53,86,.05)"
+  frame: "0 18px 44px -22px rgba(11,53,86,.35)"
 ```
 
-Graph-paper motif: the hero and section bands carry a faint ruled grid
-(CSS background, 28px squares, `line` at low alpha) — a texture, never a
-picture. Result panels invert to `ink` with amber numerals, like a readout.
+Figures are tabular everywhere (`font-variant-numeric: tabular-nums` on
+the body), so columns of numbers align like a statement. Result panels
+invert to `navy` with white numerals. **No green anywhere** — success and
+"on" states use cobalt, never a green tick or switch.
 
 ## Layout rules
 
-- Max content width 1160px; calculator pages use a 5/7 split on desktop
+- Max content width 1180px; calculator pages use a 5/7 split on desktop
   (instrument left, result readout right — the readout sticks while the
   guide scrolls), stacking on mobile with the result directly under the
   inputs.
+- Every calculator instrument opens with a navy head bar ("Your loan",
+  "Your BMI"…) and an "Updates live" note, so the tool reads as one
+  framed instrument, not loose form fields.
 - Every calculator page: breadcrumb → title + one-line promise → the
-  instrument → the guide ("The working": explanation, formula, worked
-  example, mistakes, FAQ) → related calculators. Same skeleton, never the
-  same words.
-- Homepage: ink hero with the grid, a live mini-calculator demo, a stat
-  strip in mono; then category ledgers; featured calculators; the three
-  guides; a "how we check our maths" trust band; FAQ.
-- Numbers always in mono, tabular, right-aligned in tables. Currency and
-  units are labels, never part of the number string.
+  instrument → the guide ("The working": explanation, formula in a navy
+  panel, worked example in a blue-tint panel, mistakes, FAQ) → related
+  calculators. Same skeleton, never the same words.
+- Homepage: pale-surface hero with a cobalt-accented headline, a live
+  loan demo card, a stat row; featured calculators (four-up); category
+  panels with header bands and counts; the three guides as photo cards;
+  a "how we check our maths" trust band with photo; FAQ.
+- Currency and units are labels, never part of the number string.
 
 ## Admin panel identity
 
-**The back office of the same workshop:** deep ink sidebar with amber
-active rules, paper workspace, mono figures, square corners. Deliberately
-unlike the public site's warmth-first layout and unlike every other panel
-the owner has — this one reads as an instrument console: dense, quiet,
-all business.
+**The back office of the same institution:** deep-navy sidebar with the
+brand tile, white workspace on a pale surface, cobalt active states and
+switches, navy-topped stat cards. In the Ledger family but denser and
+darker than the public site — a working console, deliberately unlike
+every other panel the owner has.
 
 ## Motion
 
-GSAP, used sparingly: hero elements settle in on load (one short timeline),
-cards rise 8px on first scroll into view, result readouts count/tick to
-their value. Everything must respect `prefers-reduced-motion`, and no
-content may depend on motion to be visible.
+GSAP, used sparingly: hero elements settle in on load (one short
+timeline), cards rise 14px on first scroll into view. Everything must
+respect `prefers-reduced-motion`, and no content may depend on motion to
+be visible.

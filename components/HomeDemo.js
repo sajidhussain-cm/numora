@@ -21,21 +21,26 @@ export default function HomeDemo() {
   );
   return (
     <div className="demo-card">
-      <h3>Try one — a loan, live</h3>
-      <NumField label="Borrowing" value={amount} onChange={setAmount} min="0" />
-      <div className="field-row">
-        <NumField label="Rate %" value={rate} onChange={setRate} min="0" step="0.1" />
-        <NumField label="Months" value={months} onChange={setMonths} min="1" step="1" />
+      <div className="demo-head">
+        <h3>Try one — a loan, live</h3>
+        <span>Live demo</span>
       </div>
-      <div className="demo-readout">
-        <span className="big">{fmtMoney(r.payment)} / month</span>
-        <span className="small">
-          Total interest {fmtMoney(r.totalInterest)} — the number loan ads
-          don&apos;t lead with.{" "}
-          <Link href="/calculators/loan-calculator" style={{ color: "var(--amber)" }}>
-            Full calculator + schedule →
-          </Link>
-        </span>
+      <div className="demo-body">
+        <NumField label="Borrowing" value={amount} onChange={setAmount} min="0" />
+        <div className="field-row">
+          <NumField label="Rate %" value={rate} onChange={setRate} min="0" step="0.1" />
+          <NumField label="Months" value={months} onChange={setMonths} min="1" step="1" />
+        </div>
+        <div className="demo-readout">
+          <span className="big">{fmtMoney(r.payment)} / month</span>
+          <span className="small">
+            Total interest {fmtMoney(r.totalInterest)} — the number loan ads
+            don&apos;t lead with.{" "}
+            <Link href="/calculators/loan-calculator">
+              Full calculator + schedule →
+            </Link>
+          </span>
+        </div>
       </div>
     </div>
   );

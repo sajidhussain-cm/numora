@@ -22,6 +22,7 @@ export function BmiCalc() {
   return (
     <>
       <div className="instrument">
+        <div className="demo-head"><h3>Your BMI</h3><span>Updates live</span></div>
         <div className="field">
           <label>Units</label>
           <Seg
@@ -100,6 +101,7 @@ export function CalorieCalc() {
   return (
     <>
       <div className="instrument">
+        <div className="demo-head"><h3>Your calories</h3><span>Updates live</span></div>
         <div className="field">
           <label>Sex (the formula differs)</label>
           <Seg
@@ -164,6 +166,7 @@ export function BodyFatCalc() {
   return (
     <>
       <div className="instrument">
+        <div className="demo-head"><h3>Your body fat</h3><span>Updates live</span></div>
         <div className="field">
           <label>Sex (the formula differs)</label>
           <Seg

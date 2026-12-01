@@ -18,6 +18,7 @@ export function AgeCalc() {
   return (
     <>
       <div className="instrument">
+        <div className="demo-head"><h3>Your age</h3><span>Updates live</span></div>
         <DateField label="Date of birth" value={dob} onChange={setDob} />
         <DateField label="Age at this date" value={asOf} onChange={setAsOf} />
         <p style={{ color: "var(--ink-soft)", fontSize: 14, margin: 0 }}>
@@ -57,6 +58,7 @@ export function DaysBetweenCalc() {
   return (
     <>
       <div className="instrument">
+        <div className="demo-head"><h3>Your dates</h3><span>Updates live</span></div>
         <DateField label="Start date" value={from} onChange={setFrom} />
         <DateField label="End date" value={to} onChange={setTo} />
         <p style={{ color: "var(--ink-soft)", fontSize: 14, margin: 0 }}>
@@ -94,6 +96,7 @@ export function DateCalc() {
   return (
     <>
       <div className="instrument">
+        <div className="demo-head"><h3>Your date</h3><span>Updates live</span></div>
         <DateField label="Starting date" value={from} onChange={setFrom} />
         <NumField
           label="Days to add"

@@ -1,5 +1,5 @@
 export const dynamic = "force-dynamic";
-import { Space_Grotesk, Inter, Space_Mono } from "next/font/google";
+import { Libre_Franklin, IBM_Plex_Sans } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import Header from "../components/Header";
@@ -7,16 +7,15 @@ import Footer from "../components/Footer";
 import { getSettings } from "../lib/settings";
 import { SITE_URL } from "../lib/site";
 
-const display = Space_Grotesk({
+const display = Libre_Franklin({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["600", "700", "800"],
   variable: "--font-display",
 });
-const body = Inter({ subsets: ["latin"], variable: "--font-body" });
-const mono = Space_Mono({
+const body = IBM_Plex_Sans({
   subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-mono",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-body",
 });
 
 export async function generateMetadata() {
@@ -46,10 +45,7 @@ export async function generateMetadata() {
 export default async function RootLayout({ children }) {
   const settings = await getSettings();
   return (
-    <html
-      lang="en"
-      className={`${display.variable} ${body.variable} ${mono.variable}`}
-    >
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
         {settings.announcement?.enabled && settings.announcement?.text ? (
           <div className="announce">{settings.announcement.text}</div>

@@ -39,6 +39,7 @@ export function LoanCalc() {
   return (
     <>
       <div className="instrument">
+        <div className="demo-head"><h3>Your loan</h3><span>Updates live</span></div>
         <NumField label="Loan amount" value={principal} onChange={setPrincipal} min="0" />
         <NumField label="Yearly interest rate" suffix="%" value={rate} onChange={setRate} min="0" step="0.01" />
         <NumField label="Term" suffix="months" value={months} onChange={setMonths} min="1" step="1" />
@@ -91,6 +92,7 @@ export function MortgageCalc() {
   return (
     <>
       <div className="instrument">
+        <div className="demo-head"><h3>Your mortgage</h3><span>Updates live</span></div>
         <NumField label="Home price" value={price} onChange={setPrice} min="0" />
         <NumField label="Down payment" hint={`${fmtNum(downPct, 1)}% of the price`} value={down} onChange={setDown} min="0" />
         <div className="field-row">
@@ -145,6 +147,7 @@ export function CompoundCalc() {
   return (
     <>
       <div className="instrument">
+        <div className="demo-head"><h3>Your savings</h3><span>Updates live</span></div>
         <NumField label="Starting amount" value={principal} onChange={setPrincipal} min="0" />
         <NumField label="Monthly contribution" value={monthly} onChange={setMonthly} min="0" />
         <div className="field-row">
@@ -229,6 +232,7 @@ export function SavingsGoalCalc() {
   return (
     <>
       <div className="instrument">
+        <div className="demo-head"><h3>Your goal</h3><span>Updates live</span></div>
         <NumField label="Your target" value={target} onChange={setTarget} min="0" />
         <NumField label="Already saved" value={initial} onChange={setInitial} min="0" />
         <div className="field-row">
@@ -267,6 +271,7 @@ export function SalaryCalc() {
   return (
     <>
       <div className="instrument">
+        <div className="demo-head"><h3>Your pay</h3><span>Updates live</span></div>
         <div className="field">
           <label>I know the pay as</label>
           <Seg
@@ -318,6 +323,7 @@ export function DiscountCalc() {
   return (
     <>
       <div className="instrument">
+        <div className="demo-head"><h3>Your discount</h3><span>Updates live</span></div>
         <NumField label="Original price" value={price} onChange={setPrice} min="0" />
         <div className="field-row">
           <NumField label="Discount" suffix="% off" value={off} onChange={setOff} min="0" max="100" />
@@ -362,6 +368,7 @@ export function TipCalc() {
   return (
     <>
       <div className="instrument">
+        <div className="demo-head"><h3>Your bill</h3><span>Updates live</span></div>
         <NumField label="Bill total" hint="before tip" value={bill} onChange={setBill} min="0" />
         <div className="field">
           <label>Tip</label>

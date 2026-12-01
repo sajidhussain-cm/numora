@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { GUIDES } from "../../lib/guides";
+import GuideCard from "../../components/GuideCard";
 
 export const metadata = {
   title: "Guides",
@@ -21,12 +21,7 @@ export default function GuidesIndex() {
       </div>
       <div className="grid grid-3">
         {GUIDES.map((g) => (
-          <Link key={g.slug} href={`/guides/${g.slug}`} className="calc-card">
-            <span className="kicker">{g.category} · {g.readingTime}</span>
-            <h3>{g.title}</h3>
-            <p>{g.description}</p>
-            <span className="go">Read the guide →</span>
-          </Link>
+          <GuideCard key={g.slug} guide={g} />
         ))}
       </div>
     </div>

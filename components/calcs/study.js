@@ -30,6 +30,7 @@ export function PercentageCalc() {
   return (
     <>
       <div className="instrument">
+        <div className="demo-head"><h3>Your percentage</h3><span>Updates live</span></div>
         <div className="field">
           <label>Which question are you asking?</label>
           <Seg
@@ -80,6 +81,7 @@ export function GpaCalc() {
   return (
     <>
       <div className="instrument">
+        <div className="demo-head"><h3>Your GPA</h3><span>Updates live</span></div>
         <div className="course-row" style={{ fontWeight: 600, fontSize: 13.5, color: "var(--ink-soft)" }}>
           <span>Credit hours</span><span>Grade</span><span></span>
         </div>
@@ -144,6 +146,7 @@ export function WeightedGradeCalc() {
   return (
     <>
       <div className="instrument">
+        <div className="demo-head"><h3>Your grade</h3><span>Updates live</span></div>
         {rows.map((row, i) => (
           <div key={i} style={{ marginBottom: 14 }}>
             <div className="field" style={{ marginBottom: 6 }}>
@@ -211,6 +214,7 @@ export function FinalGradeCalc() {
   return (
     <>
       <div className="instrument">
+        <div className="demo-head"><h3>Your target</h3><span>Updates live</span></div>
         <NumField label="Your current grade" suffix="%" value={current} onChange={setCurrent} min="0" max="100" />
         <NumField
           label="Grade already completed"

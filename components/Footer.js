@@ -9,7 +9,13 @@ export default function Footer({ settings }) {
       <div className="wrap">
         <div className="footer-in">
           <div>
-            <h4>{settings.siteName}</h4>
+            <span className="logo" aria-hidden="true">
+              <span className="logo-tile">{settings.siteName?.charAt(0) || "N"}</span>
+              <span>
+                <span className="logo-word">{settings.siteName}</span>
+                <span className="logo-sub">Calculators</span>
+              </span>
+            </span>
             <p className="footer-note">{settings.footerNote}</p>
             <p className="footer-note" style={{ marginTop: 10 }}>
               {settings.tagline}. Free forever — no sign-up, no uploads, no
@@ -45,7 +51,7 @@ export default function Footer({ settings }) {
             estimates for planning and learning — not financial, medical or
             academic advice.
           </span>
-          <span className="mono">Made to be checked, not just trusted.</span>
+          <span>Made to be checked, not just trusted.</span>
         </div>
       </div>
     </footer>

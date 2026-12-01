@@ -67,8 +67,8 @@ export default function AdminSettingsPage() {
 
       <div className="admin-panel">
         <h2>Homepage hero</h2>
-        {text("Headline, first part", "heroHeadline", "the part before the amber accent")}
-        {text("Headline, accent part", "heroAccent", "shown underlined in amber")}
+        {text("Headline, first part", "heroHeadline", "the part before the blue accent")}
+        {text("Headline, accent part", "heroAccent", "shown in cobalt blue")}
         {area("Subtext under the headline", "heroSubtext", 3)}
       </div>
 
@@ -82,7 +82,7 @@ export default function AdminSettingsPage() {
               onChange={(e) => setAnn("enabled", e.target.checked)}
               style={{ width: "auto", marginRight: 8 }}
             />
-            Show the amber bar at the very top of every page
+            Show the navy bar at the very top of every page
           </label>
         </div>
         <div className="field">

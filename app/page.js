@@ -4,6 +4,7 @@ import { getSettings } from "../lib/settings";
 import { CALCULATORS, CATEGORIES, calculatorsInCategory } from "../lib/calculators";
 import { GUIDES } from "../lib/guides";
 import CalcCard from "../components/CalcCard";
+import GuideCard from "../components/GuideCard";
 import HomeDemo from "../components/HomeDemo";
 import Reveal from "../components/Reveal";
 
@@ -18,9 +19,10 @@ export default async function HomePage() {
   const headlineParts = (settings.heroHeadline || "").split(",");
   return (
     <>
-      <section className="hero graph-dark">
+      <section className="hero">
         <div className="wrap hero-in">
           <div>
+            <p className="eyebrow">Everyday calculators</p>
             <h1>
               {headlineParts[0]}
               {headlineParts.length > 1 ? "," : ""}{" "}
@@ -28,10 +30,10 @@ export default async function HomePage() {
             </h1>
             <p className="lede">{settings.heroSubtext}</p>
             <div className="hero-cta">
-              <Link href="/calculators" className="btn btn-amber">
+              <Link href="/calculators" className="btn btn-primary">
                 Browse all calculators
               </Link>
-              <Link href="/guides" className="btn btn-ghost">
+              <Link href="/guides" className="btn btn-outline">
                 Read the guides
               </Link>
             </div>
@@ -58,7 +60,7 @@ export default async function HomePage() {
           age for a form, a BMI for a fresh start, a percentage in the middle
           of an argument.
         </p>
-        <div className="grid grid-3">
+        <div className="grid grid-4">
           {featured.map((c) => (
             <Reveal key={c.slug}>
               <CalcCard calc={c} />
@@ -69,7 +71,7 @@ export default async function HomePage() {
 
       <section className="section wrap">
         <div className="section-head">
-          <h2>Browse by ledger</h2>
+          <h2>Browse by category</h2>
           <div className="rule" />
         </div>
         <p className="section-sub">
@@ -83,9 +85,14 @@ export default async function HomePage() {
             );
             return (
               <Reveal key={cat.slug}>
-                <div className={"cat-ledger" + (cat.slug === "money" ? " money" : "")}>
-                  <h3>{cat.name}</h3>
-                  <p>{cat.blurb}</p>
+                <div className="cat-ledger">
+                  <header>
+                    <h3>{cat.name}</h3>
+                    <span>
+                      {calcs.length} calculator{calcs.length === 1 ? "" : "s"}
+                    </span>
+                  </header>
+                  <p className="blurb">{cat.blurb}</p>
                   <ul>
                     {calcs.map((c) => (
                       <li key={c.slug}>
@@ -114,12 +121,7 @@ export default async function HomePage() {
         <div className="grid grid-3">
           {GUIDES.map((g) => (
             <Reveal key={g.slug}>
-              <Link href={`/guides/${g.slug}`} className="calc-card">
-                <span className="kicker">{g.category} · {g.readingTime}</span>
-                <h3>{g.title}</h3>
-                <p>{g.description}</p>
-                <span className="go">Read the guide →</span>
-              </Link>
+              <GuideCard guide={g} />
             </Reveal>
           ))}
         </div>
@@ -131,30 +133,38 @@ export default async function HomePage() {
             <h2>How we check our maths</h2>
             <div className="rule" />
           </div>
-          <div className="grid grid-3">
-            <div>
-              <h3 style={{ marginBottom: 8 }}>Published formulas</h3>
-              <p style={{ color: "var(--ink-soft)", margin: 0 }}>
-                Every calculator prints the formula it uses, in plain language,
-                on its own page. If our maths is wrong, you can point at the
-                exact line where.
-              </p>
-            </div>
-            <div>
-              <h3 style={{ marginBottom: 8 }}>Worked examples</h3>
-              <p style={{ color: "var(--ink-soft)", margin: 0 }}>
-                Each page works a real example end to end with real numbers —
-                the same numbers the calculator produces, so the explanation
-                and the tool can be verified against each other.
-              </p>
-            </div>
-            <div>
-              <h3 style={{ marginBottom: 8 }}>Private by design</h3>
-              <p style={{ color: "var(--ink-soft)", margin: 0 }}>
-                Calculations run entirely in your browser. Your salary, your
-                weight, your loan — none of it is sent to a server, stored, or
-                seen by us.
-              </p>
+          <div className="trust-grid">
+            <img
+              className="photo"
+              src="/images/planning.jpg"
+              alt="Two people working through figures on paper together"
+              loading="lazy"
+            />
+            <div className="trust-points">
+              <div>
+                <h3>Published formulas</h3>
+                <p>
+                  Every calculator prints the formula it uses, in plain language,
+                  on its own page. If our maths is wrong, you can point at the
+                  exact line where.
+                </p>
+              </div>
+              <div>
+                <h3>Worked examples</h3>
+                <p>
+                  Each page works a real example end to end with real numbers —
+                  the same numbers the calculator produces, so the explanation
+                  and the tool can be verified against each other.
+                </p>
+              </div>
+              <div>
+                <h3>Private by design</h3>
+                <p>
+                  Calculations run entirely in your browser. Your salary, your
+                  weight, your loan — none of it is sent to a server, stored, or
+                  seen by us.
+                </p>
+              </div>
             </div>
           </div>
         </div>

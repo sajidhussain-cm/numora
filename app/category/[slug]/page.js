@@ -41,7 +41,7 @@ export default async function CategoryPage({ params }) {
       </div>
       <section className="section">
         <div className="section-head">
-          <h2>Other ledgers</h2>
+          <h2>Other categories</h2>
           <div className="rule" />
         </div>
         <div className="grid grid-3">
