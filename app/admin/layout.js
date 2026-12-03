@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import "./admin.css";
 import LogoutButton from "../../components/admin/LogoutButton";
+import LogoMark from "../../components/LogoMark";
 import { isDefaultPasswordInUse } from "../../lib/admin-auth";
 import { SITE_NAME } from "../../lib/site";
 
@@ -18,7 +19,7 @@ export default function AdminLayout({ children }) {
     <div className="admin-shell">
       <aside className="admin-side">
         <div className="admin-brand">
-          <span className="logo-tile">{SITE_NAME.charAt(0)}</span>
+          <LogoMark size={36} />
           <span>{SITE_NAME}</span>
         </div>
         <div className="admin-sub">Back office</div>

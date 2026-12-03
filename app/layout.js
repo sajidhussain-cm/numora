@@ -1,5 +1,5 @@
 export const dynamic = "force-dynamic";
-import { Libre_Franklin, IBM_Plex_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Manrope } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import Header from "../components/Header";
@@ -7,14 +7,14 @@ import Footer from "../components/Footer";
 import { getSettings } from "../lib/settings";
 import { SITE_URL } from "../lib/site";
 
-const display = Libre_Franklin({
+const display = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["500", "600", "700", "800"],
   variable: "--font-display",
 });
-const body = IBM_Plex_Sans({
+const body = Manrope({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-body",
 });
 

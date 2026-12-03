@@ -7,7 +7,8 @@
 // where that makes no sense, or out of range produces an inline message via
 // inputError(), and the calculator renders the neutral placeholder readout
 // (headline "—") instead of a misleading $0.00.
-import { useId } from "react";
+import { useId, useState } from "react";
+import { SITE_URL } from "../lib/site";
 
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
@@ -102,6 +103,37 @@ export function Seg({ options, value, onChange, ariaLabel }) {
   );
 }
 
+// Copy-the-result affordance: puts the readout on the clipboard as plain
+// text ("Loan Calculator — $483.58 per month · Total interest: … · via
+// Numora") so a result can be pasted into a message, note or spreadsheet.
+function CopyResult({ title, headline, headlineLabel, rows }) {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    const parts = [`${title} — ${headline}`];
+    if (headlineLabel) parts.push(headlineLabel);
+    if (rows && rows.length) {
+      parts.push(rows.map(([k, v]) => `${k}: ${v}`).join(" · "));
+    }
+    parts.push(`Calculated with Numora — ${SITE_URL.replace("https://", "")}`);
+    try {
+      await navigator.clipboard.writeText(parts.join("\n"));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
+  return (
+    <button type="button" className="copy-btn" onClick={copy} aria-live="polite">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="9" y="9" width="11" height="11" rx="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </svg>
+      {copied ? "Copied ✓" : "Copy result"}
+    </button>
+  );
+}
+
 export function Readout({ title, headline, headlineLabel, rows, note, placeholder = false }) {
   if (placeholder) {
     return (
@@ -131,6 +163,7 @@ export function Readout({ title, headline, headlineLabel, rows, note, placeholde
         </dl>
       ) : null}
       {note ? <p className="note">{note}</p> : null}
+      <CopyResult title={title} headline={headline} headlineLabel={headlineLabel} rows={rows} />
     </div>
   );
 }

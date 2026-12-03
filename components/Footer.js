@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CATEGORIES, calculatorsInCategory } from "../lib/calculators";
+import LogoMark from "./LogoMark";
 
 export default function Footer({ settings }) {
   const enabled = (slug) =>
@@ -10,7 +11,7 @@ export default function Footer({ settings }) {
         <div className="footer-in">
           <div>
             <span className="logo" aria-hidden="true">
-              <span className="logo-tile">{settings.siteName?.charAt(0) || "N"}</span>
+              <LogoMark size={40} />
               <span>
                 <span className="logo-word">{settings.siteName}</span>
                 <span className="logo-sub">Calculators</span>

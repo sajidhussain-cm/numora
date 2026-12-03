@@ -8,6 +8,7 @@ import { getSettings } from "../../../lib/settings";
 import { CALC_COMPONENTS } from "../../../components/calcs";
 import Guide from "../../../components/Guide";
 import CalcCard from "../../../components/CalcCard";
+import TrackRecent from "../../../components/TrackRecent";
 
 export function generateStaticParams() {
   return CALCULATORS.map((c) => ({ slug: c.slug }));
@@ -42,6 +43,7 @@ export default async function CalculatorPage({ params }) {
     .slice(0, 3);
   return (
     <div className="wrap">
+      <TrackRecent slug={calc.slug} />
       <div className="crumbs">
         <Link href="/">Home</Link> /{" "}
         <Link href={`/category/${cat.slug}`}>{cat.name}</Link> / {calc.name}

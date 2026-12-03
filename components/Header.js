@@ -1,15 +1,15 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import LogoMark from "./LogoMark";
 
 export default function Header({ siteName, tagline }) {
   const [open, setOpen] = useState(false);
-  const first = siteName?.charAt(0) || "N";
   return (
     <header className="site-header">
       <div className="wrap header-in">
         <Link href="/" className="logo" aria-label={siteName + " home"}>
-          <span className="logo-tile">{first}</span>
+          <LogoMark size={40} />
           <span>
             <span className="logo-word">{siteName}</span>
             <span className="logo-sub">Calculators</span>

@@ -8,8 +8,22 @@ import {
   ageCalc, daysBetweenCalc, dateAddCalc, bmiCalc, calorieCalc, bodyFatCalc,
   gpaCalc, weightedGradeCalc, finalGradeCalc,
 } from "../lib/calcMath.js";
-import { CALCULATORS } from "../lib/calculators.js";
+import { CALCULATORS, CATEGORIES, POPULAR_SLUGS, CATEGORY_IMAGES } from "../lib/calculators.js";
 import { GUIDES } from "../lib/guides.js";
+import { existsSync, readFileSync } from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+function expectFile(name, rel) {
+  if (existsSync(path.join(ROOT, rel))) pass++;
+  else { fail++; failures.push(`${name}: missing file ${rel}`); }
+}
+function expectText(name, rel, needle) {
+  const body = readFileSync(path.join(ROOT, rel), "utf8");
+  if (body.includes(needle)) pass++;
+  else { fail++; failures.push(`${name}: ${rel} does not contain ${needle}`); }
+}
 
 let pass = 0, fail = 0;
 const failures = [];
@@ -124,6 +138,52 @@ for (const g of GUIDES) {
   if (words < 700) { fail++; failures.push(`guide ${g.slug}: too thin (${words} words)`); }
   else pass++;
 }
+
+// ── Midnight & Amber redesign + 2026-12-03 features ─────────────────────
+// Popular list: every slug real, no duplicates, a sensible size.
+check("popular list size", POPULAR_SLUGS.length, 8);
+{
+  const seen = new Set();
+  for (const s of POPULAR_SLUGS) {
+    if (!slugs.has(s)) { fail++; failures.push(`popular slug not a calculator: ${s}`); }
+    else if (seen.has(s)) { fail++; failures.push(`popular slug duplicated: ${s}`); }
+    else pass++;
+    seen.add(s);
+  }
+}
+// Category photography: every category has an image and the file exists.
+for (const cat of CATEGORIES) {
+  const img = CATEGORY_IMAGES[cat.slug];
+  if (!img) { fail++; failures.push(`category ${cat.slug}: no image`); continue; }
+  expectFile(`category image ${cat.slug}`, "public" + img.src);
+}
+expectFile("hero image", "public/images/hero-desk.jpg");
+expectFile("og image", "public/og-image.png");
+// Identity: the new palette + fonts are wired, the retired Ledger ones gone.
+expectText("midnight token", "app/globals.css", "#0a0f1e");
+expectText("amber token", "app/globals.css", "#f6a21e");
+expectText("display font wired", "app/layout.js", "Bricolage_Grotesque");
+expectText("body font wired", "app/layout.js", "Manrope");
+{
+  const css = readFileSync(path.join(ROOT, "app/globals.css"), "utf8").toLowerCase();
+  const layout = readFileSync(path.join(ROOT, "app/layout.js"), "utf8").toLowerCase();
+  for (const retired of ["#0b3556", "#0b65a0", "libre_franklin", "ibm_plex_sans"]) {
+    if (css.includes(retired) || layout.includes(retired)) {
+      fail++; failures.push(`retired Ledger token still present: ${retired}`);
+    } else pass++;
+  }
+}
+// New brand mark in the favicon source (amber bars on midnight, not the old N tile).
+expectText("favicon mark midnight", "app/icon.svg", "#0A0F1E");
+expectText("favicon mark amber", "app/icon.svg", "#F6A21E");
+// Feature wiring: hero search, recently-used, copy-result, branded 404.
+expectFile("hero search component", "components/HeroSearch.js");
+expectFile("recently-used component", "components/RecentCalcs.js");
+expectFile("recent tracker", "components/TrackRecent.js");
+expectFile("calculator icons", "components/CalcIcon.js");
+expectFile("branded 404", "app/not-found.js");
+expectText("copy-result in readout", "components/Fields.js", "Copy result");
+expectText("recent tracking on calculator pages", "app/calculators/[slug]/page.js", "TrackRecent");
 
 console.log(`\nNumora tests: ${pass} passed, ${fail} failed`);
 if (failures.length) {

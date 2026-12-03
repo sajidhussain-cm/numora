@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  CATEGORIES, getCategory, calculatorsInCategory,
+  CATEGORIES, CATEGORY_IMAGES, getCategory, calculatorsInCategory,
 } from "../../../lib/calculators";
 import { getSettings } from "../../../lib/settings";
 import CalcCard from "../../../components/CalcCard";
@@ -38,6 +38,17 @@ export default async function CategoryPage({ params }) {
         <h1>{cat.name} calculators</h1>
         <p className="promise">{cat.blurb}</p>
       </div>
+      {CATEGORY_IMAGES[cat.slug] ? (
+        <img
+          src={CATEGORY_IMAGES[cat.slug].src}
+          alt={CATEGORY_IMAGES[cat.slug].alt}
+          loading="lazy"
+          style={{
+            width: "100%", height: 220, objectFit: "cover", display: "block",
+            borderRadius: 20, marginBottom: 28,
+          }}
+        />
+      ) : null}
       <div className="grid grid-3">
         {calcs.map((c) => (
           <CalcCard key={c.slug} calc={c} />

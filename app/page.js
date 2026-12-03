@@ -1,11 +1,16 @@
 export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { getSettings } from "../lib/settings";
-import { CALCULATORS, CATEGORIES, calculatorsInCategory } from "../lib/calculators";
+import {
+  CALCULATORS, CATEGORIES, POPULAR_SLUGS, CATEGORY_IMAGES,
+  calculatorsInCategory, getCalculator, getCategory,
+} from "../lib/calculators";
 import { GUIDES } from "../lib/guides";
 import CalcCard from "../components/CalcCard";
 import GuideCard from "../components/GuideCard";
 import HomeDemo from "../components/HomeDemo";
+import HeroSearch from "../components/HeroSearch";
+import RecentCalcs from "../components/RecentCalcs";
 import Reveal from "../components/Reveal";
 
 export const metadata = {
@@ -20,13 +25,33 @@ export default async function HomePage() {
   const enabled = CALCULATORS.filter(
     (c) => settings.calculators[c.slug]?.enabled !== false
   );
-  const featured = enabled.filter(
-    (c) => settings.calculators[c.slug]?.featured
+  const popular = POPULAR_SLUGS.map((s) => getCalculator(s)).filter(
+    (c) => c && settings.calculators[c.slug]?.enabled !== false
   );
+  const searchCalcs = enabled.map((c) => ({
+    slug: c.slug,
+    name: c.name,
+    short: c.short,
+    keywords: c.keywords || [],
+    categoryName: getCategory(c.category)?.name || "",
+  }));
+  const searchGuides = GUIDES.map((g) => ({
+    slug: g.slug,
+    title: g.title,
+    description: g.description,
+    category: g.category,
+  }));
   const headlineParts = (settings.heroHeadline || "").split(",");
   return (
     <>
       <section className="hero">
+        <img
+          className="hero-bg"
+          src="/images/hero-desk.jpg"
+          alt=""
+          aria-hidden="true"
+          fetchpriority="high"
+        />
         <div className="wrap hero-in">
           <div>
             <p className="eyebrow">Everyday calculators</p>
@@ -36,7 +61,8 @@ export default async function HomePage() {
               <span className="accent">{settings.heroAccent}</span>
             </h1>
             <p className="lede">{settings.heroSubtext}</p>
-            <div className="hero-cta">
+            <HeroSearch calcs={searchCalcs} guides={searchGuides} />
+            <div className="hero-cta" style={{ marginTop: 18 }}>
               <Link href="/calculators" className="btn btn-primary">
                 Browse all calculators
               </Link>
@@ -57,18 +83,20 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <RecentCalcs calcs={enabled} />
+
       <section className="section wrap">
         <div className="section-head">
-          <h2>Most reached-for</h2>
+          <h2>Popular calculators</h2>
           <div className="rule" />
         </div>
         <p className="section-sub">
-          The calculators people open first — a loan before signing, an exact
-          age for a form, a BMI for a fresh start, a percentage in the middle
-          of an argument.
+          The ones people reach for first — a loan payment before signing, an
+          exact age for a form, a percentage in the middle of an argument, a
+          BMI for a fresh start.
         </p>
         <div className="grid grid-4">
-          {featured.map((c) => (
+          {popular.map((c) => (
             <Reveal key={c.slug}>
               <CalcCard calc={c} />
             </Reveal>
@@ -90,25 +118,30 @@ export default async function HomePage() {
             const calcs = calculatorsInCategory(cat.slug).filter(
               (c) => settings.calculators[c.slug]?.enabled !== false
             );
+            const img = CATEGORY_IMAGES[cat.slug];
             return (
               <Reveal key={cat.slug}>
-                <div className="cat-ledger">
-                  <header>
+                <div className="cat-card">
+                  <div className="cat-photo">
+                    {img ? <img src={img.src} alt={img.alt} loading="lazy" /> : null}
                     <h3>{cat.name}</h3>
-                    <span>
+                    <span className="cat-count">
                       {calcs.length} calculator{calcs.length === 1 ? "" : "s"}
                     </span>
-                  </header>
-                  <p className="blurb">{cat.blurb}</p>
-                  <ul>
-                    {calcs.map((c) => (
-                      <li key={c.slug}>
-                        <Link href={`/calculators/${c.slug}`}>
-                          {c.name} <span className="arr">→</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                  </div>
+                  <div className="cat-body">
+                    <p className="blurb">{cat.blurb}</p>
+                    <ul>
+                      {calcs.map((c) => (
+                        <li key={c.slug}>
+                          <Link href={`/calculators/${c.slug}`}>{c.name}</Link>
+                        </li>
+                      ))}
+                    </ul>
+                    <Link href={`/category/${cat.slug}`} className="cat-all">
+                      All {cat.name} calculators →
+                    </Link>
+                  </div>
                 </div>
               </Reveal>
             );
@@ -116,25 +149,27 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="section wrap">
-        <div className="section-head">
-          <h2>From the guides</h2>
-          <div className="rule" />
-        </div>
-        <p className="section-sub">
-          Longer reads that explain the ideas behind the calculators — written
-          to be checked, with the numbers worked in the open.
-        </p>
-        <div className="grid grid-3">
-          {GUIDES.map((g) => (
-            <Reveal key={g.slug}>
-              <GuideCard guide={g} />
-            </Reveal>
-          ))}
+      <section className="guides-band">
+        <div className="wrap section">
+          <div className="section-head">
+            <h2>From the guides</h2>
+            <div className="rule" />
+          </div>
+          <p className="section-sub">
+            Longer reads that explain the ideas behind the calculators —
+            written to be checked, with the numbers worked in the open.
+          </p>
+          <div className="grid grid-3">
+            {GUIDES.map((g) => (
+              <Reveal key={g.slug}>
+                <GuideCard guide={g} />
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="trust-band">
+      <section className="trust-band" style={{ marginTop: 0 }}>
         <div className="wrap section">
           <div className="section-head">
             <h2>How we check our math</h2>
