@@ -1,6 +1,6 @@
-// The Numora mark: three rising bars whose tops trace an N — growth and
-// the brand initial in one gesture. Amber on midnight. Used in the header,
-// footer, admin sidebar and (as geometry) the favicon set.
+// The Numora mark — "Playbook": a friendly calculator on a sunny disc —
+// navy calculator body, white display, white keypad dots. Used in the
+// header, footer, admin sidebar and (as geometry) the favicon set.
 export default function LogoMark({ size = 40 }) {
   return (
     <svg
@@ -11,19 +11,17 @@ export default function LogoMark({ size = 40 }) {
       aria-hidden="true"
       focusable="false"
     >
-      <rect width="64" height="64" rx="14" fill="#0A0F1E" />
-      <rect x="13" y="36" width="9" height="15" rx="2" fill="#F6A21E" />
-      <rect x="27.5" y="27" width="9" height="24" rx="2" fill="#F6A21E" />
-      <rect x="42" y="16" width="9" height="35" rx="2" fill="#FFB224" />
-      <path
-        d="M17.5 31.5 32 22.5 46.5 11.5"
-        fill="none"
-        stroke="#FAF5EB"
-        strokeWidth="3.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="46.5" cy="11.5" r="3.1" fill="#FAF5EB" />
+      <circle cx="32" cy="32" r="30" fill="#FFC93C" />
+      <rect x="19" y="13" width="26" height="38" rx="6" fill="#173A5E" />
+      <rect x="24" y="18" width="16" height="7" rx="2" fill="#fff" />
+      <g fill="#fff">
+        <circle cx="26" cy="32" r="2.2" />
+        <circle cx="32" cy="32" r="2.2" />
+        <circle cx="38" cy="32" r="2.2" />
+        <circle cx="26" cy="39" r="2.2" />
+        <circle cx="32" cy="39" r="2.2" />
+        <circle cx="38" cy="39" r="2.2" />
+      </g>
     </svg>
   );
 }

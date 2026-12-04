@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-// Gentle rise-on-scroll for cards and sections (DESIGN.md motion rules):
-// one short settle, nothing content-critical depends on it, and
+// Gentle rise-on-scroll for cards and sections, Playbook style: a short
+// transform-only settle driven by IntersectionObserver + CSS (no JS
+// animation library). Transform only — never opacity — so content stays
+// at full contrast even before its trigger fires (standing QA rule), and
 // prefers-reduced-motion disables it entirely.
 export default function Reveal({ children, className = "", delay = 0 }) {
   const ref = useRef(null);
@@ -12,27 +12,32 @@ export default function Reveal({ children, className = "", delay = 0 }) {
     const el = ref.current;
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.registerPlugin(ScrollTrigger);
-    // Transform only — never opacity (QA finding M5): content must stay at
-    // full contrast even before its scroll trigger fires.
-    const tween = gsap.fromTo(
-      el,
-      { y: 14 },
-      {
-        y: 0,
-        duration: 0.55,
-        delay,
-        ease: "power2.out",
-        scrollTrigger: { trigger: el, start: "top 90%", once: true },
-      }
+    if (!("IntersectionObserver" in window)) return;
+    el.classList.add("rv");
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) {
+          if (!en.isIntersecting) continue;
+          el.classList.add("in");
+          io.disconnect();
+          setTimeout(() => {
+            el.classList.remove("rv", "in");
+            el.style.transitionDelay = "";
+          }, 1100);
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
     );
+    io.observe(el);
+    // Safety: never leave anything sitting in its pre-reveal offset.
+    const safety = setTimeout(() => el.classList.add("in"), 3000);
     return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
+      io.disconnect();
+      clearTimeout(safety);
     };
-  }, [delay]);
+  }, []);
   return (
-    <div ref={ref} className={className}>
+    <div ref={ref} className={className} style={delay ? { transitionDelay: `${delay}ms` } : undefined}>
       {children}
     </div>
   );

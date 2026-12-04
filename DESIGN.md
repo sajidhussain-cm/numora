@@ -7,113 +7,96 @@ wrong.
 
 ## Concept
 
-**Midnight & Amber.** Numora after dark: a deep midnight-ink world lit by
-one warm amber light. The hero is a real photograph under midnight; the
-reading sections sit on warm cream paper; every result glows out of a
-midnight panel in big Bricolage numerals. The feeling to aim for: a
-premium fintech product at night — rich, confident, exact — never a pale
-institutional worksheet.
+**Playbook** (owner-approved Design 5, applied site-wide 2026-12-04).
+A bright playground for numbers: sky-blue ground, deep navy ink, sunny
+yellow and coral, chunky bordered "sticker" cards with hard offset
+shadows, a hand-drawn calculator character who waves from the hero, and
+a full dark mode for after hours. The feeling to aim for: the friendliest
+maths book you ever owned — playful on the surface, exact underneath,
+with every result shown with its working.
 
 Distinct from the owner's other sites on purpose: not 4B's ivory/emerald
-serif luxury, not SoftBazaar's sky gradient, not Stackloria's crimson
-editorial, not SnipLink's lavender, not MyPDF's pink/violet, not SMSA's
-paper-and-ink. Numora is **midnight, amber and warm cream**.
+serif luxury, not SoftBazaar's sky gradient store, not Stackloria's
+crimson editorial, not SnipLink's lavender, not MyPDF's pink/violet, not
+SMSA's paper-and-ink. Numora is **sky, navy, sun and coral**.
 
 ## Tokens
 
 ```yaml
 color:
-  night:        "#0A0F1E"   # deep midnight — hero, header, footer, result panels
-  night-2:      "#111A30"   # raised midnight surface (cards on midnight)
-  night-3:      "#1D2A47"   # hairlines on midnight
-  night-text:   "#F3EDDC"   # warm white on midnight
-  night-muted:  "#A79E8A"   # warm grey on midnight
-  amber:        "#F6A21E"   # the light — buttons, accents, active states
-  amber-bright: "#FFB224"   # amber at full glow (only on midnight)
-  amber-deep:   "#9A6206"   # amber dark enough for text on cream (AA)
-  amber-tint:   "#FBEED3"   # amber wash — worked-example boxes
-  paper:        "#FAF5EB"   # warm cream reading ground
-  paper-2:      "#F2EAD8"   # deeper cream — bands, chips, unit tabs
-  card:         "#FFFDF8"   # card face on cream
-  ink:          "#1A1508"   # primary text on cream
-  muted:        "#6E6350"   # secondary text on cream
-  line:         "#E2D7BF"   # hairlines on cream
-  line-strong:  "#C6B691"   # input borders on cream
-  danger:       "#B3372C"   # errors and warnings only
+  sky:          "#EAF4FF"   # page ground
+  band:         "#FFFFFF"   # full-bleed light sections (shelf, guides)
+  ink:          "#173A5E"   # text + chunky 2.5px borders
+  ink-2:        "#0F2A46"   # footer ground
+  sun:          "#FFC93C"   # sunny yellow — badges, toggle, highlights
+  sun-d:        "#E8A90C"   # sun, dark enough for focus rings
+  coral:        "#FF6B4A"   # the action colour — CTAs, accents
+  coral-d:      "#F0522F"   # coral hover / text-grade coral
+  mint:         "#39C48D"
+  grape:        "#8B7CF6"
+  paper:        "#FFFFFF"   # card + pill surfaces
+  muted:        "#52708F"   # secondary text (AA on sky and white)
+  line:         "#DCE9F7"   # hairlines
+  line-strong:  "#B9CFE6"
+  navy:         "#173A5E"   # fixed panel navy (readouts, formula boxes)
+  on-navy:      "#DCE9F7"
+  on-navy-muted:"#9DB8D2"
+  cat-money:    "#2E7D5B"
+  cat-dates:    "#2F6FBE"
+  cat-health:   "#E4572E"
+  cat-study:    "#6C55D9"
+  danger:       "#C23B22"
+dark:                        # html.dark — same tokens after dark
+  sky:          "#0D2138"
+  band:         "#102A47"
+  ink:          "#EAF3FF"   # borders flip light with the text
+  ink-2:        "#081A2E"
+  paper:        "#16304F"
+  muted:        "#A9C3DE"
+  line:         "#2A4A6E"
 type:
-  display: "Bricolage Grotesque"  # headings + big numerals (700/800)
-  body:    "Manrope"              # text, labels, figures (400–800)
+  display: "Fredoka"        # headings, big numerals (500/600/700)
+  body:    "Nunito Sans"    # text, labels, figures (400/600/700/800)
 radius:
-  card: 14px
-  panel: 20px                     # rounder, modern — deliberately unlike Ledger's 6px
+  card: 24px                # chunky sticker cards
+  panel: 28px               # explorer band
+  pill: 999px               # header bar, buttons, chips, tabs
 shadow:
-  card: "0 14px 30px -18px rgba(26,21,8,.35)"
-  frame: "0 30px 60px -28px rgba(4,7,17,.65)"
+  pop:   "0 6px 0 rgba(23,58,94,.9)"   # the hard offset sticker shadow
+  soft:  "0 10px 30px rgba(23,58,94,.10)"
 ```
 
 Figures are tabular everywhere (`font-variant-numeric: tabular-nums` on
-the body), so columns of numbers align. Result panels are midnight with a
-white headline numeral and an amber label. **Amber is the only accent** —
-no green, no blue; "on" states, switches and success all read amber.
-Text amber on cream is always `amber-deep` (AA); bright amber is reserved
-for midnight grounds and large display type.
+the body), so columns of numbers align. Result panels are fixed navy in
+both modes, with the headline number in Fredoka sun-yellow.
 
-## The mark
-
-Three rising amber bars whose tops trace an **N**, joined by a cream line
-ending in a dot — growth and the brand initial in one gesture, on a
-midnight rounded tile. It lives in `components/LogoMark.js`, `app/icon.svg`
-and the generated favicon set (`tests/make-icons.py`). Never a plain
-letter tile.
-
-## Layout rules
-
-- Max content width 1180px; calculator pages use a 5/7 split on desktop
-  (instrument left, midnight readout right — the readout sticks while the
-  guide scrolls), stacking on mobile with the result directly under the
-  inputs.
-- Every calculator instrument opens with a midnight head bar ("Your loan",
-  "Your BMI"…) and an amber "Updates live" note.
-- Every calculator page: breadcrumb → title + one-line promise → the
-  instrument → the guide ("The working": explanation, formula in a
-  midnight panel with an amber spine, worked example in an amber-tint
-  panel, mistakes, FAQ) → related calculators.
-- Homepage: full-bleed photo hero under midnight (headline, live search
-  with suggestions, the working loan demo in dark glass, stat row) →
-  Recently used (device memory, only when non-empty) → Popular
-  calculators (curated order, icon cards) → category photo cards →
-  guides on a midnight band → "how we check our math" trust band on deep
-  cream → FAQ.
-- Every calculator carries its own hand-drawn stroke icon
-  (`components/CalcIcon.js`) in a midnight chip on its card.
-- Currency and units are labels, never part of the number string. Units
-  sit in a fixed chip attached to the right of the input they belong to.
-- Invalid input is a designed state: the field shows an inline message in
-  `danger`, and the result panel shows a neutral "—" placeholder. A
-  calculator never presents $0.00 as if it were an answer.
-- Every readout carries a **Copy result** button (amber outline on
-  midnight) that puts the result on the clipboard as plain text.
-
-## Admin panel identity
-
-**The back office after dark:** a sidebar darker than the public midnight
-(`#05080F`) with an amber right edge, warm cream workspace, amber-topped
-stat cards, amber switches and pill save buttons. In the Midnight & Amber
-family but denser and darker than the public site — a working console,
-deliberately unlike every other panel the owner has.
+**The look is token-driven.** Every colour lives in the `:root` block at
+the top of `app/globals.css`; components never hard-code colour. A future
+restyle ("look") = retune that block plus the `html.dark` block. The only
+fixed colours are the navy panels (navy in both modes), the category
+tile colours, the icon-chip tints, and the example box (a sun-tint sticky
+note with navy text in both modes).
 
 ## Motion
 
-GSAP, used sparingly: hero elements settle in on load (one short
-timeline), cards rise 14px on first scroll into view. Everything must
-respect `prefers-reduced-motion`, and no content may depend on motion to
-be visible (transform-only reveals; opacity is never touched).
+CSS only (transform/opacity), no JS animation libraries. The hero
+character bobs, blinks, waves and presses its own keypad button; coins
+float; the chart line draws itself; sections rise in on load; cards use
+springy `cubic-bezier(.34,1.56,.64,1)` hover physics; worked-example
+numbers count up when scrolled into view (homepage). Scroll reveals are
+transform-only (never opacity) per the standing QA rule, and
+`prefers-reduced-motion` neutralises everything.
 
-## Photography
+## Dark mode
 
-Self-hosted in `public/images` (Unsplash, verified file-by-file):
-`hero-desk.jpg` (dark desk flat-lay, hero), `cat-money.jpg`,
-`cat-dates.jpg`, `cat-health.jpg`, `cat-study.jpg` (category cards +
-banners), plus the guide/trust set (`seedling`, `papers`, `planner`,
-`planning`). Below-fold images lazy-load; the hero image is eager with
-`fetchpriority="high"`.
+A sun/moon toggle in the header pill flips the `dark` class on `<html>`;
+the choice persists in `localStorage` (`numora_dark`) and is restored
+before first paint by an inline script in `app/layout.js`. Because the
+chunky borders use the same `--ink` token as the text, they flip light
+in dark mode automatically — every surface stays legible.
+
+## Mark
+
+A navy calculator with a white display and keypad dots on a sunny disc
+(`components/LogoMark.js`, `app/icon.svg`; `tests/make-icons.py`
+regenerates the .ico/PNG set from the same geometry).

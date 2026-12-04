@@ -5,8 +5,8 @@ export const metadata = {
 };
 
 // Branded 404 (build standard): a real HTTP 404 from Next's not-found
-// convention, dressed in the Midnight & Amber identity with the routes a
-// lost visitor most likely wants.
+// convention, dressed in the Playbook identity with the routes a lost
+// visitor most likely wants.
 export default function NotFound() {
   return (
     <div className="wrap">

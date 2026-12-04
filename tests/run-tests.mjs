@@ -139,7 +139,7 @@ for (const g of GUIDES) {
   else pass++;
 }
 
-// ── Midnight & Amber redesign + 2026-12-03 features ─────────────────────
+// ── Playbook redesign (2026-12-04) + features ───────────────────────────
 // Popular list: every slug real, no duplicates, a sensible size.
 check("popular list size", POPULAR_SLUGS.length, 8);
 {
@@ -159,23 +159,28 @@ for (const cat of CATEGORIES) {
 }
 expectFile("hero image", "public/images/hero-desk.jpg");
 expectFile("og image", "public/og-image.png");
-// Identity: the new palette + fonts are wired, the retired Ledger ones gone.
-expectText("midnight token", "app/globals.css", "#0a0f1e");
-expectText("amber token", "app/globals.css", "#f6a21e");
-expectText("display font wired", "app/layout.js", "Bricolage_Grotesque");
-expectText("body font wired", "app/layout.js", "Manrope");
+// Identity: the new palette + fonts are wired, the retired ones gone.
+expectText("playbook sky token", "app/globals.css", "#eaf4ff");
+expectText("playbook sun token", "app/globals.css", "#ffc93c");
+expectText("playbook ink token", "app/globals.css", "#173a5e");
+expectText("display font wired", "app/layout.js", "Fredoka");
+expectText("body font wired", "app/layout.js", "Nunito_Sans");
 {
   const css = readFileSync(path.join(ROOT, "app/globals.css"), "utf8").toLowerCase();
   const layout = readFileSync(path.join(ROOT, "app/layout.js"), "utf8").toLowerCase();
-  for (const retired of ["#0b3556", "#0b65a0", "libre_franklin", "ibm_plex_sans"]) {
+  for (const retired of ["#0b3556", "#0b65a0", "libre_franklin", "ibm_plex_sans", "#0a0f1e", "#f6a21e", "bricolage_grotesque", "manrope"]) {
     if (css.includes(retired) || layout.includes(retired)) {
-      fail++; failures.push(`retired Ledger token still present: ${retired}`);
+      fail++; failures.push(`retired design token still present: ${retired}`);
     } else pass++;
   }
 }
-// New brand mark in the favicon source (amber bars on midnight, not the old N tile).
-expectText("favicon mark midnight", "app/icon.svg", "#0A0F1E");
-expectText("favicon mark amber", "app/icon.svg", "#F6A21E");
+// New brand mark in the favicon source (navy calculator on a sunny disc).
+expectText("favicon mark sun", "app/icon.svg", "#FFC93C");
+expectText("favicon mark navy", "app/icon.svg", "#173A5E");
+// Playbook feature wiring: dark-mode toggle + homepage explorer.
+expectFile("theme toggle component", "components/ThemeToggle.js");
+expectFile("explorer component", "components/Explorer.js");
+expectFile("hero scene component", "components/HeroScene.js");
 // Feature wiring: hero search, recently-used, copy-result, branded 404.
 expectFile("hero search component", "components/HeroSearch.js");
 expectFile("recently-used component", "components/RecentCalcs.js");

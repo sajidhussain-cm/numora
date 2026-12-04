@@ -2,38 +2,39 @@
 import { useState } from "react";
 import Link from "next/link";
 import LogoMark from "./LogoMark";
+import ThemeToggle from "./ThemeToggle";
 
-export default function Header({ siteName, tagline }) {
+export default function Header({ siteName, tagline, calcCount }) {
   const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
   return (
     <header className="site-header">
-      <div className="wrap header-in">
-        <Link href="/" className="logo" aria-label={siteName + " home"}>
-          <LogoMark size={40} />
-          <span>
+      <div className="wrap">
+        <div className="header-in">
+          <Link href="/" className="logo" aria-label={siteName + " home"}>
+            <LogoMark size={36} />
             <span className="logo-word">{siteName}</span>
-            <span className="logo-sub">Calculators</span>
-          </span>
-        </Link>
-        <button
-          className="nav-toggle"
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? "Close" : "Menu"}
-        </button>
-        <nav className={"main-nav" + (open ? " open" : "")} aria-label="Main">
-          <Link href="/calculators" onClick={() => setOpen(false)}>Calculators</Link>
-          <Link href="/category/money" onClick={() => setOpen(false)}>Money</Link>
-          <Link href="/category/dates-time" onClick={() => setOpen(false)}>Dates &amp; Time</Link>
-          <Link href="/category/health" onClick={() => setOpen(false)}>Health</Link>
-          <Link href="/category/study-numbers" onClick={() => setOpen(false)}>Study</Link>
-          <Link href="/guides" onClick={() => setOpen(false)}>Guides</Link>
-          <Link href="/about" onClick={() => setOpen(false)}>About</Link>
-          <Link href="/calculators/loan-calculator" className="cta" onClick={() => setOpen(false)}>
-            Try the loan calculator
           </Link>
-        </nav>
+          <nav className={"main-nav" + (open ? " open" : "")} aria-label="Main">
+            <Link href="/calculators" onClick={close}>Calculators</Link>
+            <Link href="/category/money" onClick={close}>Money</Link>
+            <Link href="/category/health" onClick={close}>Health</Link>
+            <Link href="/guides" onClick={close}>Guides</Link>
+            <Link href="/about" onClick={close}>About</Link>
+          </nav>
+          <ThemeToggle />
+          <Link href="/calculators" className="bar-cta">
+            All {calcCount || 17} calculators
+          </Link>
+          <button
+            className="nav-toggle"
+            aria-expanded={open}
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? "✕" : "☰"}
+          </button>
+        </div>
       </div>
     </header>
   );
